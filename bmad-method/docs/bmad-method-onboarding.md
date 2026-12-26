@@ -1,53 +1,60 @@
-# BMAD Method: nhập môn cho PM và Techlead
+# BMAD Method v7: nhập môn cho PM và Techlead
 
-Trong bộ tài liệu này, **PM là Product Manager** (vai John trong BMAD), không phải Project Manager. BMAD không có agent Project Manager riêng; phần theo dõi tiến độ nằm ở `bmad-sprint-planning` (status), `bmad-correct-course` và `bmad-retrospective`.
+Trong bộ tài liệu này, **PM là Product Manager** (vai John trong BMAD), không phải Project Manager. Từ BMAD v7, vai quản lý backlog, cắt epic/story, kiểm tra độ phủ và đổi kế hoạch khi gặp biến động được giao riêng cho **Sofia — Product Owner (`bmad-agent-po`)**.
 
-Tài liệu này giúp PM và Techlead bắt đầu dùng [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) bản 6.12.4 trong khoảng một buổi. Cần tra chi tiết một skill thì xem [tài liệu tham chiếu](./bmad-method.md). Đang dùng bộ Matt Pocock và muốn biết nên chọn bộ nào thì xem [so sánh](../../docs/so-sanh-voi-matt-pocock.md).
-
----
-
-## 1. BMAD là gì, dành cho ai
-
-BMAD là bộ skill cho AI coding agent (Claude Code, Antigravity, Kiro…), mô phỏng một đội Agile: Analyst, PM, UX, Architect, Dev. Mỗi vai là một **agent có persona** và một **menu** các quy trình (skill).
-
-Nó thường được giới thiệu là công cụ cho dev, nhưng phần mạnh nhất với PM và Techlead nằm ở **trước khi code**:
-
-- **Tự phản biện ý tưởng** khi đổi ý còn rẻ: `bmad-forge-idea`, `bmad-party-mode`, `bmad-advanced-elicitation`.
-- **Viết tài liệu sản phẩm** theo kiểu được huấn luyện, không phải được viết hộ: brief, PRFAQ, PRD, UX.
-- **Chốt kiến trúc và chia việc**: architecture spine, epic/story có AC, cổng kiểm tra "đủ để code chưa".
-
-Điểm khác với chatbot thông thường: các skill được dặn **không nghĩ thay bạn**. Chúng hỏi lại, đẩy ngược khi câu trả lời mỏng, và chỉ viết nháp nhanh khi bạn chọn Fast path.
+Tài liệu này giúp PM và Techlead bắt đầu dùng [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) bản **7.3.0** trong khoảng một buổi. Cần tra chi tiết từng skill hoặc toàn bộ thay đổi của v7 so với v6 thì xem [tài liệu tham chiếu](./bmad-method.md). Đang dùng bộ Matt Pocock và muốn biết nên chọn bộ nào thì xem [so sánh](../../docs/so-sanh-voi-matt-pocock.md).
 
 ---
 
-## 2. Cài đặt
+## 1. BMAD v7 là gì, có gì mới đáng chú ý
 
-**Cần có:** Node.js (để chạy bộ cài), **`uv`** và Python (các skill chạy script qua `uv run`), git.
+BMAD là bộ skill cho AI coding agent (Claude Code, Antigravity, Kiro, Copilot, Cursor…), mô phỏng một đội sản phẩm **6 chuyên gia**: Mary (Analyst), John (PM), **Sofia (PO)**, Sally (UX), Winston (Architect), Amelia (Dev).
+
+Phần mạnh nhất với PM và Techlead vẫn nằm ở **trước khi code**, nhưng từ v7, phần **chia việc, truy vết yêu cầu, code và review** cũng đã được tái thiết kế hoàn toàn cho làm việc nhóm:
+
+- **Tự phản biện ý tưởng khi đổi ý còn rẻ:** `bmad-brainstorming`, `bmad-forge-idea`, `bmad-party-mode`, `bmad-advanced-elicitation` (`AE`).
+- **Viết tài liệu sản phẩm và kiến trúc qua một engine thống nhất (`bmad-facilitate`):** thay vì hàng chục skill rời rạc, bạn gọi đúng chuyên gia (Mary, John, Sally, Winston) và chọn template phù hợp (35 template trong module `method`).
+- **Tổ chức việc theo cây phân tầng (*Intent-Spec Tree*) và truy vết EARS:** Sofia quản lý cây `Program → Initiative → Epic → Story`, gán mã yêu cầu (`E01-REQ-01`), ràng buộc (`INV-N`), mục tiêu phân tầng (`OKR-N`) và kiểm tra độ phủ bằng `tickets.py trace`.
+- **Điểm đổi lớn cho người từng dùng v6:** `bmad-help` thành `bmad`; `bmad-prd`, `bmad-ux`, `bmad-architecture`, `bmad-spec`, `bmad-sprint-planning`, `bmad-correct-course`, `bmad-qa-generate-e2e-tests` đều đã gộp vào 6 agent; `bmad-build` / `bmad-build-auto` bị deprecate và gộp vào Amelia (`bmad-agent-dev`); `bmad-code-review` được viết lại với 3 mức effort (`low` / `medium` / `high`). Chi tiết xem [mục 2 của tài liệu tham chiếu](./bmad-method.md#2-những-thay-đổi-lớn-ở-bmad-v7-so-với-v6).
+
+---
+
+## 2. Cài đặt (2 bước)
+
+**Cần có:** Node.js **22+**, **`uv`** (bắt buộc để chạy `bmad setup` và các script Python), git.
+
+**Bước 1 — Cài skill vào repo:**
 
 ```bash
 cd <repo của bạn>
 npx bmad-method install
+# hoặc không hỏi tương tác (cài Core Tools + Method vào .agents/skills):
+npx bmad-method install -m method -t universal -y
 ```
 
-Bộ cài hỏi:
+Bộ cài tải module `core-tools` và `method` theo chuẩn mở Agent Skills (`.agents/skills/` + `skills-lock.json`). Khác với v6, bước này **chưa** tạo thư mục `_bmad/`.
 
-1. **Module**: chọn `core` và `bmm` (BMad Method).
-2. **Công cụ AI**: Claude Code, Antigravity, Kiro… (chọn nhiều được; mỗi công cụ nhận một bản chép skill vào thư mục riêng).
-3. **Tên của bạn**, **ngôn ngữ nói chuyện**, **ngôn ngữ viết tài liệu**. Muốn tài liệu tiếng Việt thì đặt ngôn ngữ viết tài liệu là `Vietnamese`.
+**Bước 2 — Chạy setup trong công cụ AI:**
 
-Sau khi cài, kiểm tra nhanh bằng cách gọi `bmad-help` (trong Claude Code: gõ `/bmad-help`).
+Mở công cụ AI (Claude Code, Antigravity, Kiro…) tại repo đó và gõ:
 
-**Đặt BMAD ở đâu?** Mọi đầu ra nằm trong `_bmad-output/` của repo đang mở. PM và Techlead thường có một **repo tài liệu riêng** (không phải repo code) để chứa brief, PRD, kiến trúc. Cài BMAD vào repo đó là gọn nhất. Lý do nên tách khỏi repo code nằm ở [mục 5 của tài liệu so sánh](../../docs/so-sanh-voi-matt-pocock.md#5-kết-hợp-hai-bộ).
+```text
+/bmad setup
+```
+
+BMad Agent sẽ hỏi gọn các thiết lập dự án (tên, ngôn ngữ giao tiếp, ngôn ngữ tài liệu — đặt `Vietnamese` nếu muốn tài liệu tiếng Việt, cấu trúc monorepo/polyrepo, design system nếu có) và tạo `_bmad/config.toml`. Từ đây, hỏi `/bmad What's next?` bất kỳ lúc nào để xem bước tiếp theo.
+
+**Đặt BMAD ở đâu?** Mọi đầu ra nằm trong `_bmad-output/` của repo đang mở. PM và Techlead có thể cài BMAD ở **repo tài liệu riêng**, hoặc dùng chung workspace multi-repo (từ v7.1: `git config bmad.workspace <đường-dẫn>` để nhiều repo dùng chung luật `_bmad/custom/rules.toml`). Xem thêm [mục 5 của tài liệu so sánh](../../docs/so-sanh-voi-matt-pocock.md#5-kết-hợp-hai-bộ).
 
 ---
 
 ## 3. Năm điều cần nắm trước khi dùng
 
-1. **Gọi agent hay gọi skill đều được.** `bmad-agent-pm` (John) chỉ là lớp vỏ: nhập vai, chào, đưa menu (PRD, epic/story, kiểm tra sẵn sàng, correct course). Gọi thẳng `bmad-prd` cũng chạy đúng quy trình đó. Dùng agent khi muốn "nói chuyện với một người"; gọi skill khi đã biết mình cần gì.
-2. **`bmad-help` là la bàn.** Nó đọc các file đầu ra đã có và nói bạn đang ở đâu, bước bắt buộc tiếp theo là gì. Không nhớ tên skill thì hỏi nó.
-3. **Mọi thứ được ghi vào memlog.** Mỗi phiên tạo tài liệu có một file `.memlog.md`: quyết định, giả định, thay đổi, mỗi thứ một dòng. Phiên bị ngắt thì gọi lại skill, nó đề nghị tiếp tục. Tài liệu chính được chưng cất từ memlog ở cuối, nên **cái gì chưa vào memlog coi như mất**.
-4. **Chọn Coaching hay Fast.** Coaching: agent hỏi từng phần, bạn tự nghĩ, chậm nhưng tài liệu là của bạn. Fast: bạn đổ hết thông tin một lần, agent hỏi gom 1–2 lượt rồi viết nháp có gắn `[ASSUMPTION]` để bạn sửa. Mai phải trình bày thì chọn Fast.
-5. **Mỗi skill một context mới.** Xong brief thì mở phiên mới cho PRD; skill sau tự tìm đọc đầu ra của skill trước trong `_bmad-output/`.
+1. **Gọi đúng chuyên gia, mỗi chuyên gia một phiên chat mới.** Mary (phân tích/brief/PRFAQ), John (PRD), Sally (UX), Winston (kiến trúc), Sofia (cây ticket/cắt story/replan), Amelia (code/debug/test). Không nhồi nhiều vai vào cùng một phiên; Sofia sẽ không tự đóng vai John hay Winston mà nhắc bạn mở phiên mới với đúng người.
+2. **`/bmad` là la bàn kiêm quản trị.** Thay thế `bmad-help` cũ: đọc trạng thái cây ticket và các module đã cài, chỉ ra bước tiếp theo, đồng thời chạy `bmad setup`, `bmad status`, `bmad update`, `bmad migrate`.
+3. **Chọn độ cao (*altitude*) thấp nhất đủ chứa phạm vi ảnh hưởng.** Việc nhỏ gọn: đi thẳng **Amelia** (hoặc 1 story lẻ trong `backlog/`). Một năng lực nhiều story: làm **Epic** độc lập (`prd-epic`). Nhiều năng lực gắn kết nhau: lập **Initiative** (`prd` mỏng + `ux-system` + `arch-spine`), rồi cắt ra từng epic và chỉ làm chi tiết từng epic khi sắp bắt đầu (*just-in-time*). Không phải dự án nào cũng đi từ trên cùng.
+4. **Dùng `AE` khi thấy bản nháp còn mỏng.** Gõ `AE` (hoặc `AE direct`, `AE 3`) ngay sau một câu trả lời của agent trong cùng phiên chat: `bmad-advanced-elicitation` đưa hai agent vào phản biện ngắn và đề xuất bản sửa ngay trong cùng lượt.
+5. **Tuỳ biến một chỗ trong `_bmad/custom/`.** Luật áp cho nhiều skill đặt ở `_bmad/custom/rules.toml` (team) và `rules.user.toml` (cá nhân); linked Git worktree tự kế thừa cấu hình từ main checkout. Gọi `bmad-customize` để sửa an toàn thay vì viết tay TOML.
 
 ---
 
@@ -55,192 +62,150 @@ Sau khi cài, kiểm tra nhanh bằng cách gọi `bmad-help` (trong Claude Code
 
 ```mermaid
 flowchart TD
-    I([Ý tưởng]) --> F{Đã rõ ý tưởng chưa?}
-    F -- "Chưa, cần nhiều ý" --> BS[bmad-brainstorming]
-    F -- "Có ý, chưa chắc đứng vững" --> FI[bmad-forge-idea]
-    BS --> FI
+    I([Ý tưởng / Dữ liệu thô]) --> D{Cần gom tài liệu hay nghiên cứu trước?}
+    D -- "Biên bản, thread dài" --> DIS[bmad-distill]
+    D -- "Cần số liệu / codebase" --> DR[bmad-deep-recon]
+    D -- "Chưa rõ, cần nhiều ý" --> BS[bmad-brainstorming]
+    D -- "Có ý, cần thử độ vững" --> FI[bmad-forge-idea]
+    DIS & DR & BS --> FI
     FI --> PM{Cần nhiều góc nhìn tranh luận?}
     PM -- Có --> PA[bmad-party-mode]
     PM -- Không --> BR
-    PA --> BR[bmad-product-brief<br/>hoặc bmad-prfaq]
-    BR --> PRD[bmad-prd]
-    PRD --> UX[bmad-ux<br/>nếu UI quan trọng]
-    PRD --> H([Bàn giao cho Techlead])
-    UX --> H
+    PA --> BR["Mary (bmad-agent-analyst)<br/>brief / prfaq / business-case"]
+    BR --> PRD["John (bmad-agent-pm)<br/>prd (Initiative) hoặc prd-epic (Epic)"]
+    PRD --> UX["Sally (bmad-agent-ux-designer)<br/>ux-system / ux-epic (khi UI quan trọng)"]
+    PRD & UX --> H([Chuyển sang Techlead & Sofia])
 ```
 
-### Bước 1: làm rõ và phản biện ý tưởng
+### Bước 1: gom dữ kiện, mở rộng và phản biện ý tưởng
 
 | Bạn đang ở đâu | Dùng | Ra gì |
 |---|---|---|
-| Mới có chủ đề, cần nhiều phương án | `bmad-brainstorming` (chọn tư thế Facilitator nếu muốn tự nghĩ, Ideate for me nếu muốn agent làm) | Danh sách ý tưởng, đã hội tụ nếu bạn yêu cầu |
-| Có một ý tưởng, muốn biết nó có đứng vững không | `bmad-forge-idea` | `forged-idea.md` (nếu ý tưởng "Hardened"), hoặc kết luận "Killed" kèm lý do |
-| Muốn nhiều chuyên gia cùng soi | `bmad-party-mode` | Cuộc tranh luận; ý đáng giá được đọc lại lúc kết thúc |
-| Cần số liệu thị trường, đối thủ, domain | `bmad-deep-recon` (hoặc menu MR/CR/DR của Mary) | Báo cáo có trích nguồn |
+| Có biên bản họp, email, báo cáo dài cần rút gọn | `bmad-distill` | Ghi chú cô đọng có trích đoạn nguồn, đưa kết luận & action lên đầu |
+| Cần số liệu thị trường, đối thủ, domain, hoặc lần lịch sử codebase/PDF/CSV | `bmad-deep-recon` | Báo cáo có trích nguồn, nêu rõ điểm mâu thuẫn giữa các nguồn |
+| Mới có chủ đề, cần nhiều hướng | `bmad-brainstorming` | `ideas.md` có mục lục đánh số dòng và tóm tắt **chọn gì, vì sao** |
+| Có một ý tưởng, muốn biết nó có đứng vững không | `bmad-forge-idea` | Bản ghi ngắn những gì trụ vững (để bước sau xây tiếp) hoặc lý do loại bỏ |
+| Muốn nhiều chuyên gia cùng soi | `bmad-party-mode` | Cuộc tranh luận mở; không tự tổng kết hộ |
 
-**`bmad-brainstorming` hay `bmad-forge-idea`?** Hai skill đi ngược chiều nhau: brainstorming **mở rộng** (từ một chủ đề ra nhiều ý tưởng), forge-idea **thu hẹp** (một ý tưởng bị hỏi vặn đến khi đứng vững hoặc phải bỏ).
+**`bmad-brainstorming` hay `bmad-forge-idea`?** Hai skill đi ngược chiều nhau: brainstorming **mở rộng** (mở đầu bằng một câu hỏi sáng tạo, bạn có thể dẫn dắt, trao đổi qua lại hoặc nhờ gợi ý), còn forge-idea **thu hẹp** (hỏi vặn một ý tưởng cụ thể bằng nhiều góc nhìn cho đến khi dám làm hoặc dám bỏ). Thường dùng nối tiếp: brainstorming chọn 1–2 hướng, rồi forge-idea soi từng hướng.
 
-| | `bmad-brainstorming` | `bmad-forge-idea` |
-|---|---|---|
-| Đầu vào | Một **chủ đề** hoặc bài toán ("cách giảm thời gian duyệt đơn") | **Một ý tưởng** cụ thể nhưng còn nửa vời ("duyệt đơn theo nhóm") |
-| Mục tiêu | Có **nhiều** ý tưởng, nhắm hơn 100, và các ý càng lạ càng tốt | Biết ý tưởng này **có đứng vững không** |
-| Cách làm | Đổi kỹ thuật sáng tạo sau mỗi 5–10 lượt; mỗi lần một câu hỏi, không đưa menu lựa chọn; agent **cố ý không kết luận sớm** | Hỏi từng câu theo thứ tự phụ thuộc, tấn công điểm yếu; mỗi lượt 2 giọng (một agent có sẵn và một "người ngoài" mới); agent **không khen, không đồng ý cho êm chuyện** |
-| Vai của agent | Bạn chọn: **Facilitator** (agent không góp ý tưởng), **Creative Partner** (cùng góp), **Ideate for me** (agent tự làm) | Người chất vấn; đổi thế bằng "attack this", "defend this", "switch roles" |
-| Kết thúc | Khi bạn cạn ý; có pha **hội tụ** tuỳ chọn để lọc và chọn | **Hardened** (đủ chắc để làm), **Killed** (bỏ, kèm lý do), **Clearer** (rõ hơn nhưng chưa chốt) |
-| Đầu ra | `_bmad-output/brainstorming/brainstorm-<chủ đề>-<ngày>/` | `_bmad-output/forge/<slug>/`: memlog, `forged-idea.md` (khi Hardened), `forge-report.html` |
-| Bước tiếp theo | Ý tưởng tốt nhất sang `bmad-forge-idea` | `forged-idea.md` sang `bmad-prd`, `bmad-spec` hoặc `bmad-build` |
+**`bmad-forge-idea` hay `bmad-party-mode`?** `forge-idea` là cuộc thẩm vấn có kết luận để chuyển sang bước tiếp; `party-mode` là cuộc họp mở để tìm điểm mù chưa nghĩ tới. Gợi ý: dùng party mode để **tìm** điểm yếu, rồi dùng forge-idea để **chốt** từng điểm (xem [case study 01](../case-studies/01-danh-gia-cheo-y-tuong-bang-party-mode.md)).
 
-Thường dùng nối tiếp: brainstorming sinh phương án, bạn chọn 1–2 cái tốt nhất, rồi forge-idea phản biện từng cái.
+### Bước 2: viết Brief / PRFAQ / Business Case (tuỳ chọn)
 
-```text
-/bmad-brainstorming Chủ đề: giảm thời gian duyệt đơn nghỉ phép ở công ty 500 người.
-Mục tiêu: tìm hướng cho tính năng quý sau. Tư thế: Creative Partner.
-```
+Gọi **Mary (`bmad-agent-analyst`)**. Mary chạy trên engine `bmad-facilitate` với nhóm template tiền cam kết:
+- `brief`: ngắn gọn 1–2 trang, hợp khi đã nghiêng về làm;
+- `prfaq`: Working Backwards của Amazon (viết thông cáo báo chí + FAQ khách hàng/nội bộ trước), hợp khi cần thuyết phục tài trợ;
+- `business-case`, `opportunity`, `brd`, `narrative`: tuỳ bối cảnh tổ chức.
 
-Agent mở trang `brain-selector.html` để chọn kỹ thuật (bấm **Copy prompt** rồi dán lại vào chat), hoặc nói "làm trong chat" nếu không muốn dùng trang đó.
+### Bước 3: viết PRD theo đúng độ cao
 
-```text
-/bmad-forge-idea Ý tưởng: cho phép duyệt đơn theo nhóm, một người trong nhóm duyệt là đủ.
-Mục tiêu: kiểm tra xem nó có đứng vững không. Đây là thay đổi cho hệ thống đang chạy, code ở src/approval.
-Attack this.
-```
+Gọi **John (`bmad-agent-pm`)**:
+- **Một năng lực gọn (Epic độc lập):** dùng template `prd-epic` — tạo yêu cầu chi tiết theo mẫu **EARS** (`E01-REQ-01`), ràng buộc bất biến (`INV-N`), mục tiêu `OKR-N` và bản đồ story.
+- **Nhiều năng lực gắn kết (Initiative):** dùng template `prd` — giữ **spine mỏng** (bài toán, non-goals, `OKR-N` phân tầng *Passable / Good / Excellent*, `INV-N`, và bảng **Capabilities Matrix** `CAP-N` ánh xạ sang từng epic), đẩy chi tiết từng epic sang lúc sắp làm epic đó.
 
-Với dự án có sẵn, forge-idea **tự đọc code và tài liệu** để kiểm tra lời bạn kể; thấy mâu thuẫn thì dừng lại làm rõ trước khi đi tiếp.
+Trong lúc viết trên `bmad-facilitate`, bạn có thể đổi nhịp tự do (nói tự do / từng bước / đi nhanh từ ghi chú sẵn có) và gõ **`AE`** bất kỳ lúc nào để hai agent phản biện đoạn vừa viết.
 
-**`bmad-forge-idea` hay `bmad-party-mode`?**
+### Bước 4: UX (có thể bắt đầu trước cả PRD)
 
-- `forge-idea` là **cuộc thẩm vấn có kết luận**: mỗi lần một câu, theo thứ tự phụ thuộc, nói "attack this" để agent chỉ tấn công. Cuối phiên có kết luận rõ ràng và một file để chuyển sang PRD. Mỗi lượt có hai giọng: một agent có sẵn và một "người ngoài" mới (đối thủ, người mua, phòng tài chính…).
-- `party-mode` là **cuộc họp mở**: nhiều giọng nói cùng lúc, cãi nhau, không ai tổng kết hộ. Hợp để tìm góc nhìn chưa nghĩ tới. Không tự sinh tài liệu.
-
-Gợi ý: dùng party mode để **tìm** điểm yếu, rồi dùng forge-idea để **chốt** từng điểm. Xem [case study 01](../case-studies/01-danh-gia-cheo-y-tuong-bang-party-mode.md).
-
-### Bước 2: viết brief hoặc PRFAQ (tuỳ chọn)
-
-- `bmad-product-brief`: 1–2 trang, nhẹ nhàng, hợp khi đã quyết làm.
-- `bmad-prfaq`: viết thông cáo báo chí cho sản phẩm hoàn chỉnh trước, rồi trả lời câu hỏi khó của khách hàng và nội bộ. Giọng "hardcore", hợp khi còn phải thuyết phục người khác rằng ý tưởng đáng làm.
-
-### Bước 3: viết PRD
-
-Gọi `bmad-prd`. Quy trình:
-
-1. **Brain dump**: kể hết và đưa đường dẫn tài liệu sẵn có (brief, `forged-idea.md`, nghiên cứu, biên bản họp). Agent giao subagent đọc tài liệu lớn.
-2. **Mức rủi ro**: dự án cá nhân, nội bộ hay ra mắt, để chọn độ dài (nội bộ khoảng 5–8 trang).
-3. **Chọn Fast hoặc Coaching.** Coaching có 2 lối: *Vision + Features* (hợp công cụ nội bộ, sản phẩm cho dev) hoặc *Journey-led* (hợp sản phẩm cho người dùng cuối; journey có nhân vật cụ thể, ví dụ "chị Lan, kế toán, cuối tháng").
-4. **Finalize**: rà memlog, đối chiếu từng tài liệu đầu vào xem có gì bị rơi, chạy reviewer song song, xử lý câu hỏi mở và `[ASSUMPTION]`, đánh bóng, đặt `status: final`.
-
-Trong lúc viết, gọi `bmad-advanced-elicitation` để ép một mục cụ thể tốt hơn (ví dụ pre-mortem cho mục rủi ro), hoặc `bmad-party-mode` để đưa một mục ra bàn tròn.
-
-Kết quả: `prd.md` (FR đánh số ổn định, NFR riêng) và `addendum.md` (chi tiết kỹ thuật, phương án đã loại). Thẩm định một PRD có sẵn: gọi `bmad-prd` với ý định *validate*, ra báo cáo HTML.
-
-### Bước 4: UX (khi giao diện quan trọng)
-
-`bmad-ux` sinh `DESIGN.md` (nhìn thế nào) và `EXPERIENCE.md` (hành vi, trạng thái, accessibility, journey). Có thể vẽ wireframe Excalidraw và mock HTML, hoặc soạn prompt cho công cụ thiết kế ngoài.
+Từ v7, **Sally (`bmad-agent-ux-designer`)** có thể bắt đầu **UX-first** từ một bản phác tay, ảnh chụp app đang chạy hoặc Figma trước cả khi có PRD. Sally sở hữu 8 template: `ux-system` (`DESIGN.md` + `EXPERIENCE.md`), `ux-epic`, `ux-quick`, `ux-audit`, `website-design`, `brand-identity`, `design-direction`, `trigger-map` — hỗ trợ dựng mockup HTML tương tác và cầu nối Google Stitch / Claude Design / Figma.
 
 ---
 
-## 5. Flow của Techlead: từ PRD đến việc cho dev
+## 5. Flow của Techlead: từ PRD đến cây ticket và giao cho dev
 
 ```mermaid
 flowchart TD
-    PRD[prd.md + DESIGN/EXPERIENCE] --> ARC[bmad-architecture]
-    ARC --> EP[bmad-create-epics-and-stories]
-    EP --> GATE[bmad-sprint-planning<br/>readiness gate]
-    GATE -- PASS --> DEV([Dev làm từng story])
-    GATE -- CONCERNS/FAIL --> FIX[Sửa PRD/kiến trúc/story]
-    FIX --> GATE
-    DEV -. thay đổi lớn giữa chừng .-> CC[bmad-correct-course]
-    DEV -. xong epic .-> RE[bmad-retrospective]
+    PRD["PRD + UX (nếu có)"] --> ARC["Winston (bmad-agent-architect)<br/>arch-spine (Initiative) hoặc arch-epic (Epic)"]
+    ARC --> SOFIA["Sofia (bmad-agent-po)<br/>Cắt Epic / Epic Inception → Refined Stories (EARS)<br/>+ tickets.py trace"]
+    SOFIA --> DEV["Amelia (bmad-agent-dev)<br/>từng Story hoặc ORCHESTRATE epic"]
+    DEV --> REV["bmad-code-review (low/medium/high)<br/>+ bmad-walkthrough"]
+    DEV -. "Đổi yêu cầu giữa chừng" .-> RP["Sofia (REPLAN)"]
+    RP -.-> SOFIA
+    REV -. "Xong Epic" .-> RET["bmad-retrospective<br/>cải thiện check/rules + nghiệm thu"]
+    RET --> CLOSE["Sofia đóng Epic"]
 ```
 
-### Kiến trúc: `bmad-architecture`
+### Kiến trúc: Winston (`bmad-agent-architect`)
 
-Không viết "tài liệu kiến trúc" đầy đủ mà viết **spine**: chỉ ghi các quyết định mà nếu không chốt thì hai người làm hai phần khác nhau sẽ chọn khác nhau. Mỗi quyết định là một `AD-n` gồm *Binds* (ràng buộc cái gì), *Prevents* (ngăn lệch kiểu gì), *Rule* (luật). Những gì đọc được từ code (stack, cây thư mục) chỉ là "seed" ban đầu.
+Winston đọc code thật và số liệu trước khi đề xuất, tránh viết tài liệu lý thuyết dài dòng:
+- **`arch-spine`** (mức Initiative): chỉ chốt các bất biến giữ cho các nhóm làm độc lập không lệch nhau (stack, ranh giới dịch vụ, sở hữu dữ liệu, auth/tenancy, Contract Index) dưới dạng `AD-n`.
+- **`arch-epic`** (mức Epic): thiết kế kỹ thuật bám code hiện tại (migration, payload, state flow, `contract.yaml`).
+- Các template chuyên sâu khác cho Techlead: `solution-design` (RFC), `api-design`, `tech-evaluation` (build-vs-buy), `migration-plan` (kèm rollback), `security-review`, `production-readiness`, `postmortem`, `agent-readiness`.
 
-- Mặc định **Coaching**: agent bày các phương án thật, nói vì sao nghiêng về một bên, rồi để bạn chọn.
-- Dự án có sẵn: agent đọc code để xác nhận quy ước đang dùng, không bịa quy ước mới.
-- Trước khi viết, agent hỏi spine có phải đầu ra duy nhất không. Nếu cần trình bày cho người khác (ban lãnh đạo, team khác), cuối phiên nó dựng thêm bản HTML, bộ C4 hoặc sơ đồ chia việc theo team.
+### Cây ticket, cắt story & truy vết: Sofia (`bmad-agent-po`)
 
-### Chia việc: `bmad-create-epics-and-stories`
+Sofia thay toàn bộ nhóm `bmad-spec`, `bmad-create-epics-and-stories`, `bmad-sprint-planning`, `bmad-correct-course` của v6:
 
-Chia PRD + spine thành epic và user story có AC. Skill chạy theo **step-file**: từng bước một, dừng ở menu chờ bạn chọn "C" (Continue). Chậm hơn nhưng không bỏ bước.
+1. **Cắt Initiative thành các Epic mỏng** (`tickets/tickets.toml` với `refined: false`) — giữ nguyên lời hứa của PRD mà không bịa thêm chi tiết.
+2. **Epic Inception (just-in-time):** khi sắp làm một epic, phối hợp John (`prd-epic`), Sally (`ux-epic`), Winston (`arch-epic`), rồi Sofia cắt thành **Refined Stories** (`story-<slug>.md`) với mệnh đề **EARS** rõ ràng, trỏ đúng `E0X-REQ-xx`, `INV-N`, `OKR-N` và `context:`.
+3. **Kiểm tra độ phủ (`tickets.py trace`):** kiểm tra tất định xem mọi requirement trong PRD có story phủ chưa, đường dẫn `context:` có còn tồn tại không, và file kết quả build đã khớp chưa.
+4. **Đổi kế hoạch giữa chừng (`REPLAN`):** khi có thay đổi lớn hoặc blocker, luôn bắt đầu ở phiên mới với Sofia (`"this changed, what now"`). Sofia đo blast radius, chỉ ra tài liệu PRD/UX/Arch nào cần John/Sally/Winston cập nhật, rồi cắt lại phần chưa làm.
 
-Cách khác nhẹ hơn: `bmad-spec` gom PRD (hoặc bất kỳ tài liệu nào) thành `SPEC.md` 5 trường, rồi "break this into stories" ra `stories.yaml`.
+### Thực thi, review & cải thiện môi trường
 
-### Cổng "đủ để code chưa": `bmad-sprint-planning`
-
-Gọi với ý định *readiness* (hoặc menu IR của John/Winston). Agent đọc như một dev hoài nghi nhận bàn giao và trả **PASS / CONCERNS / FAIL** kèm phát hiện. PASS thì có thể sinh `sprint-status.yaml` để theo dõi story.
-
-Nếu team theo dõi việc trên tracker riêng (Jira, GitLab issue…), có thể chỉ dùng cổng readiness và bỏ qua file `sprint-status.yaml`.
-
-### Trong và sau sprint
-
-- **`bmad-correct-course`**: có thay đổi lớn giữa chừng; đánh giá ảnh hưởng lên PRD, kiến trúc, UX, epic và đề xuất cách xử lý.
-- **`bmad-retrospective`**: xong một epic; đối chiếu bằng chứng (story, diff, commit) với AC và đưa ra quyết định nghiệm thu.
-- **`bmad-code-review`**, **`bmad-walkthrough`**: review MR của dev. Walkthrough dẫn bạn đi qua thay đổi: để làm gì, chỗ nào cần soi, test thế nào.
-- **`bmad-project-context`**: viết khối chỉ dẫn cho agent trong `AGENTS.md` của repo code (lệnh đã kiểm chứng, quy định, lỗi agent hay mắc).
+- **Amelia (`bmad-agent-dev`):** nhận story/spec để `BUILD`, chạy `ORCHESTRATE` song song nhiều story trên các Git worktree riêng, `DEBUG` (tái hiện trên `HEAD` trước), `REFACTOR`, `SIMPLIFY`, `TEST` (E2E) hoặc xử lý PR comment. Xuất bằng chứng `story-<slug>-result.md` và review tích hợp (`medium` mặc định).
+- **`bmad-code-review`:** review độc lập PR (theo số/URL, tự tạo Git worktree tạm không cần stash việc đang làm), nhánh, thay đổi staged/uncommitted hoặc audit cả repo ở mức `low` / `medium` / `high`, có thể chọn `review_model` riêng.
+- **`bmad-walkthrough`:** dẫn người review đi từng bước qua một commit, PR hoặc thư mục phức tạp.
+- **`bmad-project-context`:** thiết lập, kiểm toán (`audit`) hoặc ghi pitfall (`record`) vào `AGENTS.md` của repo code.
+- **`bmad-retrospective`:** chạy sau phiên, story, nhánh hoặc epic — vừa ghi quyết định nghiệm thu epic, vừa đề xuất siết automated check, `REVIEW.md`, `CONTRIBUTING.md`, `AGENTS.md`.
 
 ---
 
-## 6. BMAD trong Agile Scrum
+## 6. BMAD v7 trong Agile Scrum
 
-BMAD mượn từ vựng Agile nhưng **không chạy theo nhịp sprint**:
-
-- Không có sprint có thời hạn, không ước lượng, không velocity hay capacity.
-- `sprint-status.yaml` chỉ ghi trạng thái từng epic và story (`backlog` → `ready-for-dev` → `in-progress` → `review` → `done`) và action item của retro. Mặc định lưu dạng file (`tracking_system: file-system`).
-- Retro làm theo **epic**, không theo sprint.
-- Không có Scrum Master hay Product Owner riêng.
-
-Vì vậy, cách dùng hợp lý là: nhịp sprint, backlog chính thức và ước lượng vẫn nằm trên tracker của team (Jira, GitLab…). BMAD là **công cụ cho từng hoạt động** trong sprint.
+BMAD v7 tiến gần hơn với thực tế team Scrum nhờ **Sofia (PO)** và khả năng đồng bộ tracker ngoài (Jira, Linear, GitHub Issues), nhưng vẫn **không quản lý nhịp sprint** (không sprint có thời hạn, không story point hay velocity). Cách dùng hợp lý vẫn là: nhịp sprint và phân công nằm trên tracker của team; BMAD là công cụ chuyên sâu cho từng hoạt động.
 
 ### Vai trò
 
-| Scrum | BMAD | Ghi chú |
+| Scrum | BMAD v7 | Ghi chú |
 |---|---|---|
-| Product Owner | John (PM): `bmad-prd`, `bmad-create-epics-and-stories` | Khi PO là customer hoặc BA, Techlead dùng `bmad-spec` (gom đầu vào của họ) và `bmad-prd` ở chế độ *validate* (thẩm định tài liệu yêu cầu họ gửi) |
-| Scrum Master | Không có | `bmad-sprint-planning` (status) và `bmad-correct-course` hỗ trợ một phần |
-| Developers | Winston (Architect), Sally (UX), Amelia (Dev) | |
+| Product Owner | **John (PM)** + **Sofia (PO)** | John lo định hướng/PRD; Sofia lo backlog, cắt story, độ phủ (`trace`) và `REPLAN` |
+| Scrum Master | Không có agent riêng | Sofia (`tickets.py status`, `REPLAN`) và `bmad-retrospective` hỗ trợ phần theo dõi và cải tiến |
+| Developers | **Winston** (Architect), **Sally** (UX), **Amelia** (Dev) | Mỗi vai giữ template và quy trình riêng |
 
 ### Sự kiện và tạo tác
 
-| Hoạt động Scrum | BMAD | Ghi chú |
+| Hoạt động Scrum | BMAD v7 | Ghi chú |
 |---|---|---|
-| Nhận requirement từ customer/BA vào Product Backlog | `bmad-spec` (gom biên bản họp, email, BRD thành `SPEC.md` kèm `open_questions`), `bmad-prd`, `bmad-create-epics-and-stories` | Danh sách câu hỏi mở là đầu vào cho buổi làm rõ với customer/BA |
-| Backlog Refinement | `bmad-forge-idea`, `bmad-party-mode` (thêm persona customer, BA, QA), `bmad-advanced-elicitation`, `bmad-review` (lens `verification-gap`, `edge-case-hunter` lên story và AC) | Tìm chỗ mơ hồ và AC không test được trước khi đưa vào sprint |
-| Definition of Ready | `bmad-sprint-planning` ý định *readiness*: PASS / CONCERNS / FAIL | Dùng như cổng trước Sprint Planning |
-| Sprint Planning | Không có skill chọn story hay ước lượng | Làm trên tracker; `bmad-sprint-planning` chỉ sinh file trạng thái nếu muốn |
-| Trong sprint (dev) | `bmad-build` | Trên Kiro, phần này có thể giao cho spec của Kiro (`requirements` → `design` → `tasks`) |
-| Daily Scrum | `bmad-sprint-planning` ý định *status* | Chỉ có ích nếu team cập nhật `sprint-status.yaml` |
-| Review MR, Definition of Done | `bmad-code-review`, `bmad-walkthrough`, `bmad-review` | |
-| Sprint Review | Không có skill riêng; `bmad-walkthrough` giúp chuẩn bị phần trình bày thay đổi | |
-| Sprint Retrospective | `bmad-retrospective` (theo epic, dựa trên bằng chứng) | Không khớp nhịp sprint; dùng khi xong một epic |
-| Đổi scope giữa sprint | `bmad-correct-course` | |
+| Nhận requirement từ customer/BA vào backlog | `bmad-distill` (nén biên bản/email) → Mary (`brd`/`brief`) hoặc John (`prd`/`prd-epic`) → Sofia (tạo ticket tree) | Có thể dùng `bmad-deep-recon` đối chiếu tài liệu mâu thuẫn |
+| Backlog Refinement | `bmad-forge-idea`, `bmad-party-mode`, `AE`, Sofia viết Refined Stories (EARS), `bmad-review` (`verification-gap`, `edge-case-hunter`) | EARS giúp AC dễ test và giảm câu chữ mơ hồ |
+| Definition of Ready | `tickets.py trace` + kiểm tra sẵn sàng với Winston/Sofia trước khi cắt/nhận story | Thay thế cổng readiness rời của `bmad-sprint-planning` v6 |
+| Sprint Planning, ước lượng | Làm trên tracker của team | Có thể cấu hình Sofia đồng bộ tracker ngoài (Jira, Linear, GitHub Issues) |
+| Trong sprint (dev) | **Amelia (`bmad-agent-dev`)**: `BUILD`, `DEBUG`, `TEST`, `ORCHESTRATE` | Ghi `*-result.md`, chỉ commit cục bộ (hoặc `commit = "none"`), không tự push |
+| Daily Scrum / trạng thái | `tickets.py status` (qua Sofia hoặc `/bmad status`) | Hoặc xem trực tiếp trên Jira/GitLab của team |
+| Review MR, Definition of Done | `bmad-code-review` (`medium`/`high`, review PR trong worktree tạm), `bmad-walkthrough`, `bmad-review` | |
+| Sprint Review | `bmad-walkthrough` chuẩn bị phần trình bày + bằng chứng trong `*-result.md` | |
+| Retrospective | `bmad-retrospective` (chạy được ở mức phiên, nhánh, PR hoặc nghiệm thu epic) | Đã mở rộng sang cải thiện check tự động và `AGENTS.md` |
+| Đổi scope giữa sprint | **Sofia (`REPLAN`)** | Đo ảnh hưởng và điều phối John/Sally/Winston cập nhật tài liệu gốc |
 
-So sánh mức khớp với Scrum giữa BMAD và bộ Matt Pocock: xem [mục 2.5 của tài liệu so sánh](../../docs/so-sanh-voi-matt-pocock.md#25-có-khớp-với-agile-scrum-không).
+So sánh mức khớp với Scrum giữa BMAD v7 và bộ Matt Pocock: xem [mục 2.5 của tài liệu so sánh](../../docs/so-sanh-voi-matt-pocock.md#25-có-khớp-với-agile-scrum-không).
 
 ---
 
 ## 7. Party mode trong 5 phút
 
 ```text
-/bmad-party-mode Tôi là PM. Mời Winston và Sally. Ý tưởng: <mô tả + user flow>.
+/bmad-party-mode with subagents
+Tôi là PM. Mời Winston và Sally. Ý tưởng: <mô tả + user flow>.
 Winston: tìm điểm yếu về khả năng mở rộng. Sally: chỉ ra chỗ người dùng bị vướng.
 ```
 
-- **Ai vào phòng**: mặc định cả 5 agent. Gọi tên trong câu lệnh thì chỉ những người đó vào.
-- **Nhóm dựng sẵn**: `--party anti-consensus-club` (4 persona chuyên chống đồng thuận dễ dãi: sinh phương án, kiểm bằng chứng, dừng vòng lặp, thách thức giả định), `--party code-review-crew` (5 persona review code).
-- **Muốn phản biện độc lập thật**: thêm `--mode subagent`. Mặc định (`session`) là **một model nói thay mọi người**, nên các giọng dễ vô tình đồng ý với nhau. `subagent` cho mỗi persona một context riêng, tốn token hơn.
-- **Kết thúc**: nói là xong. Agent đọc lại các ý đáng giá và đề nghị xuất HTML kỷ niệm. Phòng mặc định có memory: lần sau mở lại vẫn nhớ lần trước.
-- **Persona riêng**: nhờ chính skill "tạo một party gồm CFO, trưởng CSKH và một khách hàng khó tính" để lưu dùng lại.
+- **Ai vào phòng:** mặc định là các agent đã cài (đọc từ `roster.toml`). Gọi tên trong câu lệnh thì chỉ những người đó vào.
+- **Nhóm dựng sẵn:** **`product-team`** (5 agent Mary, John, Sally, Winston, Amelia), **`anti-consensus-club`** (4 persona chuyên chống đồng thuận dễ dãi), **`code-review-crew`** (5 persona review code).
+- **Muốn phản biện độc lập thật:** thêm yêu cầu **`with subagents`** để mỗi persona có context riêng thay vì một model đóng nhiều vai (tốn token hơn).
+- **Persona riêng:** nhờ chính skill tạo một custom party (ví dụ CFO, trưởng CSKH, khách hàng khó tính) và lưu vào `_bmad/custom/` để dùng lại.
+- **Bộ nhớ:** phòng mặc định tự nhớ kết luận ở `_bmad-output/party-mode/memories/`; xoá thư mục đó nếu muốn bắt đầu sạch.
 
 ---
 
 ## 8. Lưu ý khi dùng thật
 
-- **Tốn token.** Brief, PRD, UX, architecture đều giao subagent đi tra web, đọc tài liệu, review song song. Với việc nhỏ, chọn Fast path và bỏ qua Reviewer Gate (UX hỏi trước khi chạy).
-- **Không sửa tay tài liệu đã chưng cất** mà không cập nhật memlog. Riêng `SPEC.md` luôn bị sinh lại từ memlog.
-- **Dữ liệu nội bộ.** Agent tự tra web khi viết brief, PRD. Nếu ý tưởng nhạy cảm, nói rõ không tra web, hoặc đặt `persistent_facts` trong override để luôn nhắc.
-- **Quy định công ty**: đặt vào `_bmad/custom/config.toml` hoặc `persistent_facts` của từng skill (qua `bmad-customize`), để mọi skill đều biết.
-- **Đầu ra nằm trong repo.** Brief, PRD, kiến trúc là file Markdown trong `_bmad-output/`; commit lên repo tài liệu để team cùng đọc.
+- **Kiểm soát token theo effort:** mức `high` của Amelia và `bmad-code-review` dùng nhiều reviewer song song (tối thiểu 5 reviewer cho mỗi item và 5 ở bước tích hợp nếu bật `ORCHESTRATE`). Dùng **`medium`** (mặc định) cho việc thường ngày, **`low`** cho thay đổi nhỏ, và chỉ bật **`high`** cho thay đổi nhạy cảm hoặc xuyên subsystem.
+- **Mỗi chuyên gia một phiên mới:** xong PRD với John thì mở chat mới gọi Winston hoặc Sofia; tài liệu đầu ra đã nằm trên cây `_bmad-output/` nên phiên sau tự đọc.
+- **Dữ liệu nội bộ:** `bmad-deep-recon` và các phiên tạo tài liệu có thể tra web. Với ý tưởng nhạy cảm, đặt quy tắc chung trong `_bmad/custom/rules.toml` (`persistent_facts`) để nhắc mọi skill không tra web.
+- **Quy định công ty và văn phong:** gom thành một nơi trong `_bmad/custom/rules.toml` (team) và `_bmad/custom/knowledge/*.md` (nạp theo nhu cầu), tránh nhồi tất cả vào `AGENTS.md`.
+- **Không chạy mã từ fork lạ không xin phép:** `bmad-code-review` tạo Git worktree tách file chứ không cô lập tiến trình thực thi; cần duyệt trước khi chạy test trên PR từ fork ngoài.
 
 ---
 
@@ -248,6 +213,6 @@ Winston: tìm điểm yếu về khả năng mở rộng. Sally: chỉ ra chỗ 
 
 | # | Tình huống | Skill chính |
 |---|---|---|
-| [01](../case-studies/01-danh-gia-cheo-y-tuong-bang-party-mode.md) | Đánh giá chéo một ý tưởng tính năng trước khi viết PRD | `bmad-party-mode` → `bmad-forge-idea` → `bmad-prd` |
+| [01](../case-studies/01-danh-gia-cheo-y-tuong-bang-party-mode.md) | Đánh giá chéo một ý tưởng tính năng trước khi viết PRD | `bmad-party-mode` → `bmad-forge-idea` → `bmad-agent-pm` (PRD) |
 
 Tình huống mới: xem hướng dẫn trong [`case-studies/README.md`](../case-studies/README.md).

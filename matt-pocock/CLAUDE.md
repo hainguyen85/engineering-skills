@@ -4,7 +4,7 @@ Thư mục `matt-pocock/` chứa tài liệu và case study để tra cứu, h�
 
 ## Nguồn sự thật
 
-- **Mã nguồn skill** (ở gốc repo): `../.agents/skills/<tên>/SKILL.md` và các file nó liên kết. Phiên bản và hash nằm trong `../skills-lock.json`. Skill của bộ này không có tiền tố `bmad-`. Trước khi khẳng định một skill làm gì, đọc `SKILL.md` của nó; tài liệu trong `docs/` có thể chậm hơn mã nguồn.
+- **Mã nguồn skill** (ở gốc repo): `../.agents/skills/<tên>/SKILL.md` và các file nó liên kết. Phiên bản và hash nằm trong `../skills-lock.json`. Skill của bộ này không phải `bmad` và không có tiền tố `bmad-` hay `bmod-`. Trước khi khẳng định một skill làm gì, đọc `SKILL.md` của nó; tài liệu trong `docs/` có thể chậm hơn mã nguồn.
 - **Bản đồ flow** (skill nào cho tình huống nào): `../.agents/skills/ask-matt/SKILL.md` và `PHASE-BOUNDARIES.md` cùng thư mục.
 - Các skill ở đây chỉ để đọc. Không chạy chúng trong repo này, trừ khi người dùng yêu cầu.
 

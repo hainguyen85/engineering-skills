@@ -2,19 +2,19 @@
 
 Hướng dẫn này dành cho dev đã quen làm việc với agent và skill, cần nắm nhanh **cách bộ skill Matt Pocock tổ chức công việc** và dùng nó trong các tình huống cụ thể. Đọc mất khoảng 10 phút; phần thực hành mất khoảng nửa ngày. Đọc xong, bạn cấu hình được repo và làm trọn một việc nhỏ có thật theo **main flow**: làm rõ ý tưởng → spec → ticket → code → review → PR.
 
-Hướng dẫn viết theo bộ skill ngày 2026-10-31. Muốn tra chi tiết từng skill (cả 38 skill), hoặc xem bản mới đổi gì, thì xem [tài liệu tham chiếu](./matt-pocock-skills.md). Thuật ngữ gốc tiếng Anh (frontier, seam, tracer bullet…) được giữ nguyên, vì agent dùng đúng những từ này khi làm việc với bạn.
+Hướng dẫn viết theo bộ skill ngày 2026-12-23. Muốn tra chi tiết từng skill (cả 39 skill), hoặc xem bản mới đổi gì, thì xem [tài liệu tham chiếu](./matt-pocock-skills.md). Thuật ngữ gốc tiếng Anh (frontier, seam, tracer bullet…) được giữ nguyên, vì agent dùng đúng những từ này khi làm việc với bạn.
 
 ---
 
 ## 1. Bộ skill này là gì, vì sao nên dùng
 
-[mattpocock/skills](https://github.com/mattpocock/skills) là một bộ 38 skill dành cho kỹ sư phần mềm. Nó giải quyết những lỗi quen thuộc khi làm việc với agent: agent đoán thay vì hỏi, code chạy nhưng sai yêu cầu, việc lớn làm trong một phiên dài nên agent "quên" giữa chừng, test viết cho có. Cách bộ skill giải quyết:
+[mattpocock/skills](https://github.com/mattpocock/skills) là một bộ 39 skill dành cho kỹ sư phần mềm. Nó giải quyết những lỗi quen thuộc khi làm việc với agent: agent đoán thay vì hỏi, code chạy nhưng sai yêu cầu, việc lớn làm trong một phiên dài nên agent "quên" giữa chừng, test viết cho có. Cách bộ skill giải quyết:
 
 - **Phỏng vấn trước khi code.** Agent hỏi bạn từng vòng cho tới khi hai bên hiểu nhau, và ghi lại thuật ngữ đã chốt.
 - **Chia việc thành ticket vừa một phiên.** Mỗi ticket là một lát cắt dọc chạy được, nên mỗi lần làm có thể bắt đầu từ context sạch.
 - **Test trước, review hai chiều.** Code được viết theo TDD, và được review theo cả chuẩn code lẫn spec.
 
-Bạn không cần nhớ hết 38 skill. Hướng dẫn này chỉ dùng 8 skill lõi, cộng 6 skill nên biết để gọi khi cần.
+Bạn không cần nhớ hết 39 skill. Hướng dẫn này chỉ dùng 8 skill lõi, cộng 6 skill nên biết để gọi khi cần.
 
 ---
 
@@ -146,13 +146,13 @@ Ví dụ: thêm một bộ lọc, một trường mới, một quy tắc kiểm 
 **Bước 4. Code từng ticket: `/implement`**
 
 - **Gõ:** `/clear`, rồi `/implement .scratch/<feature>/issues/01-….md`. Làm theo thứ tự số; ticket bị chặn thì đợi ticket chặn nó xong.
-- **Agent làm gì:** đọc ticket và nhắc lại tiêu đề để bạn chắc là đúng ticket. Sau đó viết code theo **TDD** ở các seam đã chốt: một test đỏ, đủ code cho test xanh, lặp lại. Agent chạy typecheck thường xuyên, chạy cả bộ test ở cuối, rồi gọi `/code-review`.
+- **Agent làm gì:** đọc ticket (và spec liên quan nếu có) rồi nhắc lại tiêu đề để bạn chắc là đúng ticket. Sau đó viết code theo **TDD** ở các seam đã chốt: một test đỏ, đủ code cho test xanh, lặp lại. Agent chạy typecheck thường xuyên, chạy cả bộ test ở cuối, commit lên nhánh hiện tại, rồi gọi `/code-review` để review toàn bộ các commit trong phiên (và commit phần sửa nếu có).
 - **Bạn làm gì:** theo dõi, trả lời khi agent hỏi, đọc kết quả review (bước 5).
 - **File sinh ra:** code và test trên nhánh hiện tại.
 - **Xong khi:** test xanh, review không còn vấn đề cần sửa.
 
 > [!NOTE]
-> Skill `/implement` kết thúc bằng việc **tự commit lên nhánh hiện tại**. Nếu nhóm bạn không cho agent commit, hãy dặn agent ngay khi gọi: "dừng trước bước commit, chỉ đề xuất commit message".
+> Skill `/implement` tự **commit lên nhánh hiện tại** trước khi chạy `/code-review` (và commit thêm nếu phải sửa sau review). Nếu nhóm bạn không cho agent commit, hãy dặn agent ngay khi gọi: "dừng trước bước commit, chỉ đề xuất commit message".
 
 Xong một ticket thì `/clear` rồi làm ticket tiếp theo. Mỗi ticket đã chứa đủ thông tin, nên context của ticket trước không cần giữ.
 
@@ -340,7 +340,7 @@ Ticket mô tả **hành vi**, không ghi đường dẫn file hay số dòng: ag
 | Không hiểu agent vừa nói gì | `/wait-what` |
 | Có issue do người khác gửi vào, cần phân loại và làm rõ | `/triage` |
 
-Các skill còn lại (cả 38) có trong [tài liệu tham chiếu](./matt-pocock-skills.md).
+Các skill còn lại (cả 39) có trong [tài liệu tham chiếu](./matt-pocock-skills.md).
 
 ---
 
@@ -444,12 +444,12 @@ Không cần tự đoán: nếu ý tưởng không đủ mù mờ, `/wayfinder` 
 
    | Loại ticket | Ai làm | Dùng cho |
    |---|---|---|
-   | `research` (agent tự làm) | subagent gọi `/research` | Rút dữ kiện từ tài liệu tham khảo, API bên thứ ba, nền tảng sẽ dùng |
+   | `research` (agent tự làm) | subagent gọi `/research` | Rút dữ kiện từ tài liệu tham khảo, API bên thứ ba, nền tảng sẽ dùng (luôn chặn một ticket `grilling` để bàn kết quả) |
    | `grilling` (cần bạn) | bạn và agent | Quyết định nghiệp vụ: đối tượng dùng, luồng chính, quy tắc. Thuật ngữ đã chốt được ghi vào `GLOSSARY.md` |
    | `prototype` (cần bạn) | bạn và agent | Giao diện hoặc state machine phải thấy mới quyết được |
    | `task` | agent, hoặc bạn theo checklist | Việc tay phải làm trước khi quyết, ví dụ đăng ký dịch vụ để thử API |
 
-3. **Giải từng ticket.** Mỗi phiên chỉ giải **một ticket**, trừ ticket research. Mỗi câu trả lời làm rõ thêm phần còn mù mờ (mục **Not yet specified**) và sinh ra ticket mới. Map xong khi không còn gì phải quyết.
+3. **Giải từng ticket.** Mỗi phiên chỉ giải **một ticket**, trừ ticket research. Mỗi câu trả lời làm rõ thêm phần còn mù mờ (mục **Not yet specified**) và sinh ra ticket mới. Map xong khi không còn gì phải quyết và mục **Not yet specified** đã trống.
 
 > [!WARNING]
 > Khi giải ticket `research`, wayfinder **push** một nhánh `research/<name>`. Nếu nhóm bạn không cho agent push, hãy dặn agent ngay từ đầu: *"giữ nhánh research ở local, không push"*.
@@ -460,9 +460,8 @@ Không cần tự đoán: nếu ý tưởng không đủ mù mờ, `/wayfinder` 
 - **`/to-tickets`:** ticket đầu tiên là một **tracer bullet**, tức một lát cắt mỏng chạy xuyên mọi tầng. Với sản phẩm mới, ticket này chính là bộ khung dự án.
 - **Trước khi code, dựng hàng rào cho repo:**
   - `/git-guardrails-claude-code`;
-  - `/setup-pre-commit`;
   - `/setup-ts-deep-modules` nếu dùng TypeScript;
-  - một `CODING_STANDARDS.md` ngắn để `/code-review` có chuẩn mà kiểm tra.
+  - pre-commit hook / CI check (linter, typecheck, test) và một `CODING_STANDARDS.md` ngắn để `/code-review` có chuẩn mà kiểm tra.
 - **Code:** `/implement` từng ticket, hoặc `/implement-spec` để chạy song song. Sau đó `/code-review` và `/pr`.
 
 ### Bước 4. Từ đó về sau
@@ -531,7 +530,7 @@ Gặp tình huống nào thì tra chuỗi skill ở đây. Chi tiết (các bư�
 
 ## 12. Đi tiếp
 
-- Tra cứu cả 38 skill, kiến trúc và các on-ramp khác: [tài liệu tham chiếu](./matt-pocock-skills.md).
+- Tra cứu cả 39 skill, kiến trúc và các on-ramp khác: [tài liệu tham chiếu](./matt-pocock-skills.md).
 - Sau vài vòng, thử thêm:
   - `/retro`: nhìn lại một phiên để cải thiện môi trường cho agent;
   - `/implement-spec`: làm cả spec song song bằng subagent;

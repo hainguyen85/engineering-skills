@@ -4,34 +4,33 @@ Repo nghiên cứu các bộ skill cho AI coding agent (Claude Code, Antigravity
 
 | Bộ skill | Thư mục | Người đọc chính | Bắt đầu từ |
 |---|---|---|---|
-| [Matt Pocock](https://github.com/mattpocock/skills) (37 skill, bản 2026-10-31) | [`matt-pocock/`](matt-pocock/README.md) | Dev | [Nhập môn](matt-pocock/docs/matt-pocock-skills-onboarding.md) |
-| [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) (29 skill, bản 6.12.4) | [`bmad-method/`](bmad-method/README.md) | PM (Product Manager), Techlead | [Nhập môn](bmad-method/docs/bmad-method-onboarding.md) |
+| [Matt Pocock](https://github.com/mattpocock/skills) (39 skill, bản 2026-12-23, commit `688f28b`) | [`matt-pocock/`](matt-pocock/README.md) | Dev | [Nhập môn](matt-pocock/docs/matt-pocock-skills-onboarding.md) |
+| [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) (25 skill, bản **7.3.0**, `core-tools` + `method`) | [`bmad-method/`](bmad-method/README.md) | PM (Product Manager), Techlead | [Nhập môn](bmad-method/docs/bmad-method-onboarding.md) · [Thay đổi ở v7](bmad-method/docs/bmad-method.md#2-những-thay-đổi-lớn-ở-bmad-v7-so-với-v6) |
 
 Tài liệu so sánh giữa các bộ nằm ở [`docs/`](docs/):
 
-- [`so-sanh-voi-matt-pocock.md`](docs/so-sanh-voi-matt-pocock.md): BMAD và Matt Pocock, khi nào dùng cái nào, theo vai PM, Techlead, Dev và theo Agile Scrum.
-- [`case-study-matt-pocock-voi-bmad.md`](docs/case-study-matt-pocock-voi-bmad.md): 14 case study của bộ Matt Pocock, mỗi cái làm bằng BMAD thế nào.
+- [`so-sanh-voi-matt-pocock.md`](docs/so-sanh-voi-matt-pocock.md): BMAD v7.3 và Matt Pocock, khi nào dùng cái nào, theo vai PM, Techlead, Dev và theo Agile Scrum.
+- [`case-study-matt-pocock-voi-bmad.md`](docs/case-study-matt-pocock-voi-bmad.md): 14 case study của bộ Matt Pocock, mỗi cái làm bằng BMAD v7.3 thế nào.
 
 ## Cấu trúc
 
 ```text
 .
 ├── README.md, CLAUDE.md     ← chỉ đường chung
-├── .agents/skills/          ← mã nguồn skill của mọi bộ (66 skill), dùng chung
-├── _bmad/                   ← cấu hình và script của bộ cài BMAD
-├── skills-lock.json         ← nguồn và hash của bộ Matt Pocock
+├── .agents/skills/          ← mã nguồn skill của mọi bộ (64 skill), dùng chung
+├── skills-lock.json         ← nguồn, commit và hash của cả Matt Pocock (39) và BMAD v7 (25)
 ├── docs/                    ← tài liệu so sánh giữa các bộ
 ├── matt-pocock/             ← chỉ tài liệu về bộ Matt Pocock
 │   ├── README.md, CLAUDE.md
 │   └── docs/, case-studies/
-└── bmad-method/             ← chỉ tài liệu về BMAD
+└── bmad-method/             ← chỉ tài liệu về BMAD v7
     ├── README.md, CLAUDE.md
     └── docs/, case-studies/
 ```
 
-Các thư mục `matt-pocock/` và `bmad-method/` chỉ chứa tài liệu tìm hiểu; mã nguồn nằm chung ở gốc, đúng như một dự án thật cài các bộ này. Skill BMAD có tiền tố `bmad-`, skill Matt Pocock thì không, nên không trùng tên.
+Các thư mục `matt-pocock/` và `bmad-method/` chỉ chứa tài liệu tìm hiểu; mã nguồn nằm chung ở gốc, đúng như một dự án thật cài các bộ này. Skill BMAD là `bmad`, `bmad-*` và bản ghi module `bmod-*`; skill Matt Pocock không có các tên/tiền tố này nên không trùng tên. (Từ BMAD v7, thư mục `_bmad/` chỉ được tạo khi chạy `/bmad setup` ở dự án thật nên không tồn tại trong repo tra cứu này.)
 
-Vì `.agents/skills/` nằm ở gốc, công cụ nào đọc chuẩn này (Antigravity, Copilot…) khi mở repo ở gốc **có thể nạp cả 66 skill**. Claude Code đọc `.claude/skills/` (thư mục này bị `.gitignore` bỏ qua), nên không tự nạp trừ khi bộ cài tạo symlink ở đó. Một số skill tự commit, push hoặc ghi ra ngoài (xem cảnh báo ở mục 11 của [onboarding Matt Pocock](matt-pocock/docs/matt-pocock-skills-onboarding.md#11-bản-đồ-tình-huống)), nên trong repo này vẫn **chỉ đọc, không chạy** trừ khi người dùng yêu cầu.
+Vì `.agents/skills/` nằm ở gốc, công cụ nào đọc chuẩn này (Antigravity, Copilot…) khi mở repo ở gốc **có thể nạp cả 64 skill**. Claude Code đọc `.claude/skills/` (thư mục này bị `.gitignore` bỏ qua), nên không tự nạp trừ khi bộ cài tạo symlink ở đó. Một số skill tự commit, push hoặc ghi ra ngoài (xem cảnh báo ở mục 11 của [onboarding Matt Pocock](matt-pocock/docs/matt-pocock-skills-onboarding.md#11-bản-đồ-tình-huống)), nên trong repo này vẫn **chỉ đọc, không chạy** trừ khi người dùng yêu cầu.
 
 Thêm một bộ skill mới: chép mã nguồn vào `.agents/skills/` (và thư mục cấu hình riêng của bộ, nếu có) ở gốc, tạo thư mục `<tên-bộ>/` chứa tài liệu theo cùng khuôn (README, CLAUDE.md, docs, case-studies), rồi thêm một dòng vào bảng trên và vào `CLAUDE.md` ở gốc.
 
@@ -41,10 +40,10 @@ Thêm một bộ skill mới: chép mã nguồn vào `.agents/skills/` (và thư
 
 **Project trên claude.ai:**
 
-1. Tạo project, thêm repo này làm knowledge (kết nối GitHub, hoặc tải lên `docs/` ở gốc, `docs/` và `case-studies/` của từng bộ, cùng `.agents/skills/` và `_bmad/` ở gốc).
+1. Tạo project, thêm repo này làm knowledge (kết nối GitHub, hoặc tải lên `docs/` ở gốc, `docs/` và `case-studies/` của từng bộ, cùng `.agents/skills/` và `skills-lock.json` ở gốc).
 2. Chép nội dung `CLAUDE.md` ở gốc vào phần **Project instructions**.
 3. Khi repo thay đổi, đồng bộ lại knowledge của project.
 
 ## Cập nhật từng bộ
 
-Xem mục "Cập nhật" trong README của [Matt Pocock](matt-pocock/README.md#cập-nhật-bộ-skill) và [BMAD](bmad-method/README.md#cập-nhật-bản-bmad). Lệnh cập nhật chạy **ở gốc repo**, vì mã nguồn nằm ở đó.
+Xem mục "Cập nhật" trong README của [Matt Pocock](matt-pocock/README.md#cập-nhật-bộ-skill) và [BMAD](bmad-method/README.md#cập-nhật-bản-bmad). Lệnh cập nhật chạy **ở gốc repo**, vì mã nguồn và `skills-lock.json` nằm ở đó.
