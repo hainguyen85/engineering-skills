@@ -1,16 +1,18 @@
 # BMAD Method và bộ Matt Pocock: khi nào dùng cái nào
 
-So sánh [BMAD Method](../bmad-method/docs/bmad-method.md) 6.12.4 với [bộ skill Matt Pocock](../matt-pocock/docs/matt-pocock-skills.md) (repo nguồn 2026-10-31, commit `4ae2317`). Người đọc chính là PM (Product Manager) và Techlead, có thêm phần trả lời cho dev.
+So sánh [BMAD Method](../bmad-method/docs/bmad-method.md) **7.3.0** (`core-tools` + `method`, 25 skill) với [bộ skill Matt Pocock](../matt-pocock/docs/matt-pocock-skills.md) (repo nguồn 2026-12-23, commit `688f28b`, 39 skill). Người đọc chính là PM (Product Manager) và Techlead, có thêm phần trả lời cho dev.
 
-**Cách làm:** đối chiếu mã nguồn `SKILL.md` của hai bộ. **Chưa chạy thử đối chứng** trên cùng một việc; chỗ nào là suy luận hoặc chưa kiểm chứng đều được ghi rõ. Khi có kết quả chạy thật, cập nhật vào case study và sửa tài liệu này.
+**Cách làm:** đối chiếu mã nguồn `SKILL.md`, `bmod.toml` và `help/` của hai bộ. **Chưa chạy thử đối chứng** trên cùng một việc; chỗ nào là suy luận hoặc chưa kiểm chứng đều được ghi rõ. Khi có kết quả chạy thật, cập nhật vào case study và sửa tài liệu này.
 
 ---
 
 ## 1. Tóm tắt một đoạn
 
-**BMAD** là một *phương pháp có sẵn quy trình*: dựng cả đội Agile ảo (Analyst, PM, UX, Architect, Dev), dẫn bạn đi từ ý tưởng → brief → PRD → UX → kiến trúc → epic/story → sprint → code → retro, mỗi bước sinh tài liệu chuẩn. Mạnh nhất ở **phần trước khi code**. **Matt Pocock** là *bộ dụng cụ nhỏ tự ghép*: phỏng vấn làm rõ, spec, ticket, TDD, review, sửa bug khó, cải thiện kiến trúc. Mạnh nhất ở **phần code và giữ codebase tốt cho agent**.
+**BMAD v7** là một *hệ thống phát triển sản phẩm theo đội 6 chuyên gia* (Mary Analyst, John PM, **Sofia PO**, Sally UX, Winston Architect, Amelia Dev) chạy trên một engine tài liệu thống nhất (`bmad-facilitate`), một **Intent-Spec Tree** phân tầng có truy vết yêu cầu (`tickets.py trace`), và một developer agent hợp nhất (`bmad-agent-dev`: build, debug, test E2E, orchestrate đa worktree). Mạnh nhất ở **phần trước khi code, phối hợp nhiều vai và kiểm soát độ phủ yêu cầu**. **Matt Pocock** là *bộ dụng cụ nhỏ tự ghép*: phỏng vấn làm rõ, spec, ticket, TDD, review 2 trục, sửa bug khó, cải thiện kiến trúc và giữ ngữ cảnh gọn. Mạnh nhất ở **kỷ luật code hàng ngày, sửa bug khó và giữ codebase dễ cho agent**.
 
-Kết luận ngắn: **PM dùng BMAD. Techlead dùng BMAD cho kiến trúc và chia việc, dùng Matt Pocock cho review và sức khoẻ codebase. Dev mặc định dùng Matt Pocock.** Chi tiết ở [mục 4](#4-nên-dùng-gì-theo-vai-và-loại-việc).
+**BMAD v7 làm thay đổi cán cân gì so với v6?** Ở v6, BMAD chủ yếu mạnh trước khi code và còn rời rạc ở pha chia việc/code. Sang **v7.0–7.3**, BMAD đã bổ sung **Sofia (PO)** + truy vết EARS, gộp `BUILD`/`DEBUG`/`REFACTOR`/`SIMPLIFY`/`TEST`/`ORCHESTRATE` (đa worktree song song như `/implement-spec`) vào **Amelia**, viết lại **`bmad-code-review`** theo 3 mức effort + review PR trong worktree tạm, mở rộng **`bmad-retrospective`** sang cải thiện môi trường agent (gần `/retro`), và dùng chung chuẩn mở `.agents/skills/` + `skills-lock.json` với Matt Pocock.
+
+Kết luận ngắn: **PM dùng BMAD. Techlead dùng BMAD cho kiến trúc, chia việc/truy vết và review PR lớn; giữ Matt Pocock cho domain glossary, refactor sâu và sửa bug khó. Dev mặc định dùng Matt Pocock (nhẹ, không cần `uv`), nhưng chuyển sang Amelia (`bmad-agent-dev`) rất mượt nếu dự án đã chạy Intent-Spec Tree của BMAD v7.** Chi tiết ở [mục 4](#4-nên-dùng-gì-theo-vai-và-loại-việc).
 
 ---
 
@@ -18,56 +20,59 @@ Kết luận ngắn: **PM dùng BMAD. Techlead dùng BMAD cho kiến trúc và c
 
 ### 2.1. Phủ những giai đoạn nào
 
-| Giai đoạn | BMAD | Matt Pocock |
+| Giai đoạn | BMAD v7.3.0 | Matt Pocock (`688f28b`) |
 |---|---|---|
-| Sinh ý tưởng | `bmad-brainstorming` (hơn 100 ý, nhiều kỹ thuật) | Không có |
-| Phản biện ý tưởng | `bmad-forge-idea`, `bmad-party-mode`, `bmad-advanced-elicitation` | `/grilling` (`/grill-me`, `/grill-with-docs`) |
-| Nghiên cứu thị trường, đối thủ, domain | `bmad-deep-recon` | `/research` (tra tài liệu gốc, thiên về kỹ thuật) |
-| Brief, PRFAQ, PRD | `bmad-product-brief`, `bmad-prfaq`, `bmad-prd` | Không có; gần nhất là `/to-spec` |
-| UX | `bmad-ux` (`DESIGN.md`, `EXPERIENCE.md`, wireframe, mock) | `/prototype` (code thử để trả lời một câu hỏi UI) |
-| Kiến trúc | `bmad-architecture` (spine, `AD-n`) | `/codebase-design` (deep module, seam), ADR qua `/domain-modeling` |
-| Ngôn ngữ nghiệp vụ | Không có skill riêng | `/domain-modeling` (`GLOSSARY.md`, ADR) |
-| Chia việc | `bmad-create-epics-and-stories`, `bmad-spec` → `stories.yaml` | `/to-tickets` (tracer bullet, có cạnh chặn) |
-| Kiểm tra sẵn sàng, theo dõi sprint | `bmad-sprint-planning` (PASS/CONCERNS/FAIL, `sprint-status.yaml`) | Không có |
-| Code | `bmad-build` (spec → duyệt → code → review 3 lớp → commit) | `/implement`, `/implement-spec`, `/tdd` |
-| Bug khó | Không có skill riêng (dùng `bmad-build`) | `/diagnosing-bugs` (vòng phản hồi chặt, test hồi quy) |
+| Sinh ý tưởng | `bmad-brainstorming` (xuất `ideas.md` có mục lục + tóm tắt lựa chọn) | Không có |
+| Phản biện ý tưởng | `bmad-forge-idea`, `bmad-party-mode`, `bmad-advanced-elicitation` (`AE`) | `/grilling` (`/grill-me`, `/grill-with-docs`) |
+| Gom & xử lý tài liệu lớn | `bmad-distill` (nén có trích đoạn), `bmad-shard-pro` (tách không mất dữ liệu) | Không có |
+| Nghiên cứu thị trường, đối thủ, codebase | `bmad-deep-recon` (web + codebase/Git + PDF/CSV/SQLite, có trích nguồn) | `/research` (tra nguồn gốc, thiên về kỹ thuật) |
+| Brief, PRFAQ, PRD, Business Case | **Mary** & **John** trên `bmad-facilitate` (`brief`, `prfaq`, `brd`, `prd-program`/`prd`/`prd-epic`, `srs`…) | Không có; gần nhất là `/to-spec` |
+| UX & Brand | **Sally** trên `bmad-facilitate` (8 template: `ux-system`, `ux-epic`, `ux-audit`, `brand-identity`, `trigger-map`…) | `/prototype` (code thử để trả lời một câu hỏi UI/logic) |
+| Kiến trúc | **Winston** trên `bmad-facilitate` (`arch-spine`, `arch-epic`, `arch-enterprise`, `solution-design`, `api-design`, `migration-plan`, `security-review`, ADR…) | `/codebase-design` (deep module, seam), `/improve-codebase-architecture`, ADR qua `/domain-modeling` |
+| Ngôn ngữ nghiệp vụ | Không có skill riêng (nhưng Amelia/retro có đọc/góp ý `GLOSSARY.md`) | `/domain-modeling` (`GLOSSARY.md` / `GLOSSARY-MAP.md` theo bounded context, ADR) |
+| Chia việc & truy vết yêu cầu | **Sofia (`bmad-agent-po`)**: Intent-Spec Tree (`tickets.toml`, `story-*.md` EARS), `tickets.py trace` | `/to-tickets` (tracer bullet, có cạnh chặn) |
+| Kiểm tra sẵn sàng, theo dõi tiến độ | `tickets.py trace` + `tickets.py status` (qua Sofia / `/bmad status`), đồng bộ tracker ngoài | Không có cổng readiness; dùng tracker cấu hình qua `/setup-matt-pocock-skills` |
+| Code & chạy song song | **Amelia (`bmad-agent-dev`)**: `BUILD`, `auto`, `ORCHESTRATE` (đa worktree), `SIMPLIFY`, `REFACTOR`, xuất `*-result.md` | `/implement`, `/implement-spec` (đa worktree), `/tdd` |
+| Bug khó | **Amelia (`DEBUG`)**: tái hiện trên `HEAD` tại seam triệu chứng + regression test | `/diagnosing-bugs` (kỷ luật 6 phase, 10 cách dựng feedback loop chặt trước khi đoán) |
 | Bug và yêu cầu dồn đống | Không có | `/triage` |
-| Review | `bmad-code-review`, `bmad-review` (lens), `bmad-walkthrough` | `/code-review` (2 trục: Standards + Spec) |
-| Test E2E | `bmad-qa-generate-e2e-tests` | Không có |
-| Thay đổi giữa chừng | `bmad-correct-course` | Không có |
-| Nhìn lại | `bmad-retrospective` (theo epic, nghiệm thu) | `/retro` (theo phiên, cải thiện môi trường agent) |
-| Việc quá lớn, còn mù mờ | Đi đủ flow plan | `/wayfinder` (bản đồ ticket quyết định) |
+| Review code / PR / Audit | `bmad-code-review` (`low`/`medium`/`high`, `review_model`, PR trong worktree tạm, audit cả repo), `bmad-review` (lens), `bmad-walkthrough` | `/code-review` (2 trục song song: Standards + Spec, phủ cả uncommitted work) |
+| Test E2E | **Amelia (`TEST`)**: viết black-box E2E/API/browser test không đụng code sản phẩm | Không có |
+| Thay đổi giữa chừng | **Sofia (`REPLAN`)**: đo blast radius và điều phối John/Sally/Winston | Không có |
+| Nhìn lại & cải thiện môi trường agent | `bmad-retrospective` (phiên, story, nhánh, PR, epic, dự án → automated check, `REVIEW.md`, `AGENTS.md` + nghiệm thu epic) | `/retro` (theo phiên, cải thiện môi trường agent) |
+| Việc quá lớn, còn mù mờ | Đi theo Intent-Spec Tree (Program/Initiative) + `bmad-deep-recon` | `/wayfinder` (bản đồ ticket quyết định, fog of war) |
 | Chỉ dẫn cho agent | `bmad-project-context` (khối trong `AGENTS.md`) | `/writing-for-agents`, `/retro`, `/setup-matt-pocock-skills` |
-| Bàn giao phiên | memlog + tiếp tục phiên | `/handoff` |
+| Bàn giao phiên & trợ lý dài hạn | Cây ticket + `*-result.md` + `bmad-distill` | `/handoff`, `/claude-handoff`, `/ea` (wiki lịch sử + delegate) |
+| Học kỹ năng mới / Docs site / Factory | Module tuỳ chọn **Toolsmith** (`bmad-toolsmith`, `bmad-eval`), **Creative**, **Founder** | `/teach`, `perfect-docs`, `/software-factory`, `/loop-me`, `/wizard`, `/to-questionnaire`, `/pr` |
 
 ### 2.2. Triết lý
 
-| | BMAD | Matt Pocock |
+| | BMAD v7.3.0 | Matt Pocock (`688f28b`) |
 |---|---|---|
-| Đơn vị | **Vai + quy trình**: agent có tên, tính cách, menu; workflow nhiều bước, có bước theo kiểu step-file không được nhảy | **Skill nhỏ ghép được**: primitive (`grilling`, `tdd`, `code-review`) + flow ghép primitive; skill tên quen nhất chỉ là wrapper một dòng |
-| Ai nghĩ | Agent huấn luyện, hỏi ngược, "không nghĩ thay"; có Fast path khi cần nhanh | Agent phỏng vấn theo vòng, "fact là việc của agent, quyết định là của người" |
-| Trạng thái | Memlog nối thêm cho mỗi phiên, tài liệu chưng cất từ memlog, tiếp tục phiên tự động | File Markdown thường (spec, ticket, `GLOSSARY.md`, ADR), giữ context trong một cửa sổ, `/handoff` khi chuyển |
-| Tuỳ biến | Hệ override TOML 4 lớp, `persistent_facts`, hook trước và sau, `bmad-customize` | Sửa thẳng file trong repo (`CLAUDE.md`, `docs/agents/`), coding standards cho `/code-review` |
-| Phụ thuộc | Node (bộ cài) + **`uv`/Python** lúc chạy | Node (`npx skills`) lúc cài; lúc chạy chủ yếu là Markdown |
-| Độ "nặng" | Nặng: nhiều subagent, Reviewer Gate, tài liệu dài theo mức rủi ro | Nhẹ: một việc một skill, đi thẳng |
+| Đơn vị | **6 chuyên gia + hệ module `bmod`**: agent sở hữu nhóm template trên `bmad-facilitate`; router `/bmad` đọc `routing.toml` | **Skill nhỏ ghép được**: primitive (`grilling`, `tdd`, `code-review`) + flow ghép primitive; skill tên quen nhất chỉ là wrapper một dòng |
+| Ai nghĩ | Agent huấn luyện theo nhịp linh hoạt (freeform / từng bước / nhanh), "không nghĩ thay" | Agent phỏng vấn theo vòng frontier, "fact là việc của agent, quyết định là của người" |
+| Trạng thái | **Intent-Spec Tree** fractal trong `_bmad-output/` (`tickets.toml`, `story-*.md`, `*-result.md`), mỗi chuyên gia một phiên chat mới | File Markdown thường (spec, ticket, `GLOSSARY.md`, ADR), giữ liền mạch grill→spec→ticket rồi `/clear` giữa các ticket |
+| Tuỳ biến | Hệ override TOML 4–5 lớp trong `_bmad/custom/`, **`rules.toml` xuyên skill**, kế thừa qua Git worktree & multi-repo workspace, mở rộng template, `bmad-customize` | Sửa thẳng file trong repo (`CLAUDE.md`/`AGENTS.md`, `docs/agents/`), `CODING_STANDARDS.md` cho `/code-review` |
+| Phụ thuộc | Node 22+ (bộ cài) + **`uv`/Python** (bắt buộc cho `bmad setup` và script) | Node (`npx skills`) lúc cài; lúc chạy chủ yếu là Markdown |
+| Độ "nặng" | Đã linh hoạt hơn nhờ nguyên lý **chọn độ cao thấp nhất** (việc nhỏ đi thẳng Amelia, không bắt qua PRD), nhưng đầy đủ vẫn tốn nhiều phiên và reviewer hơn | Nhẹ: một việc một skill, đi thẳng |
 
 ### 2.3. Sinh ra tài liệu gì, nằm ở đâu
 
-| | BMAD | Matt Pocock |
+| | BMAD v7.3.0 | Matt Pocock (`688f28b`) |
 |---|---|---|
-| Thư mục | Tất cả trong `_bmad-output/` (đổi được) | Rải theo cấu hình: `.scratch/<feature>/` hoặc issue tracker thật, `GLOSSARY.md`, `docs/adr/` |
-| Trước khi code | brief, PRFAQ, `prd.md` + `addendum.md`, `DESIGN.md`/`EXPERIENCE.md`, `ARCHITECTURE-SPINE.md`, epic/story, `SPEC.md`, báo cáo research, `forge-report.html` | Spec, ticket có cạnh chặn, glossary, ADR, nhánh `prototype/<tên>` |
-| Khi code | `spec-<slug>.md` cho mỗi việc, `sprint-status.yaml`, `deferred-work.md`, `epic-N-context.md`, commit cục bộ | Commit, mô tả PR (`/pr`) |
-| Người đọc | PM, stakeholder, team (tài liệu dạng văn bản sản phẩm) | Dev và agent (tài liệu dạng làm việc) |
+| Thư mục | Cây fractal trong `_bmad-output/` (`program-*` / `initiative-*` / `epic-*` / `backlog/`) và `_bmad/custom/` | Rải theo cấu hình: `.scratch/<feature>/` hoặc issue tracker thật, `GLOSSARY.md`/`GLOSSARY-MAP.md`, `docs/adr/` |
+| Trước khi code | Brief, PRFAQ, `prd` (`CAP-N`, `OKR-N`, `INV-N`), `DESIGN.md`/`EXPERIENCE.md`, `arch-spine`/`arch-epic`, `tickets/tickets.toml`, `story-*.md` (EARS), báo cáo `deep-recon`, ghi chú `distill` | Spec, ticket có cạnh chặn, glossary, ADR, nhánh `prototype/<tên>`, `to-questionnaire-*.md` |
+| Khi code | `story-<slug>-result.md` (hoặc `epic-<slug>-result.md`), `spec-<slug>.md` (quick spec), commit cục bộ | Commit, mô tả PR (`/pr`) |
+| Người đọc | PM, PO, stakeholder, team nhiều vai (tài liệu sản phẩm + hợp đồng truy vết) | Dev và agent (tài liệu làm việc tinh gọn) |
 
 ### 2.4. Công sức, thời gian, token
 
-| Việc | BMAD | Matt Pocock |
+| Việc | BMAD v7.3.0 | Matt Pocock (`688f28b`) |
 |---|---|---|
-| Sửa một bug nhỏ | `bmad-build` tự chọn đường **oneshot** (ghi ý định, code, 1 lớp review, commit). Vẫn có kiểm tra cây git, tách việc nhiều mục tiêu | `/implement` hoặc `/tdd` trực tiếp, nhẹ hơn |
-| Một tính năng vừa | `bmad-build` đủ 5 bước: spec 900–1600 token, chờ duyệt, code, 3 reviewer song song | `/grill-with-docs` → `/implement` (+ `/code-review`) |
-| Sản phẩm mới | Đủ flow plan: nhiều phiên, nhiều tài liệu, nhiều subagent (research, review). **Tốn nhất**, nhưng ra bộ tài liệu đầy đủ | `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement-spec`. Ít tài liệu sản phẩm hơn |
-| Phản biện ý tưởng | `party-mode` mặc định chạy một model (rẻ); `--mode subagent` tốn hơn nhiều | `/grill-me` một model |
+| Sửa một bug nhỏ | Gọi thẳng **Amelia (`bmad-agent-dev`)** ở mức review `low` (hoặc `medium` mặc định), bỏ qua toàn bộ lớp PRD/epic | `/implement` hoặc `/tdd` trực tiếp, nhẹ hơn vì không chạy script `uv` và không sinh `*-result.md` |
+| Một tính năng vừa | Amelia (quick spec → `BUILD` → review `medium` bằng reviewer tươi) | `/grill-with-docs` → `/implement` (TDD → commit → `/code-review` 2 trục) |
+| Sản phẩm mới / Initiative nhiều epic | Đủ Intent-Spec Tree: nhiều phiên chuyên gia (Mary/John/Sally/Winston/Sofia), nhưng **chỉ làm chi tiết từng epic khi sắp chạy** (đỡ nặng hơn v6) | `/wayfinder` (hoặc `/grill-with-docs`) → `/to-spec` → `/to-tickets` → `/implement-spec`. Ít tài liệu sản phẩm hơn |
+| Build song song nhiều story | Amelia `ORCHESTRATE` (mức `high` tốn ≥5 reviewer mỗi story + 5 reviewer tích hợp; nên dùng `medium` mỗi story) | `/implement-spec` (mỗi ticket 1 implementer worktree + 1 lượt `/code-review` ở cuối) |
+| Phản biện ý tưởng | `party-mode` mặc định một model (rẻ); `with subagents` tốn hơn; `AE` gọn nhất trong cùng phiên | `/grill-me` một model |
 
 Ước lượng trên dựa vào số bước và số subagent trong mã nguồn, **chưa đo token thật**.
 
@@ -75,35 +80,35 @@ Kết luận ngắn: **PM dùng BMAD. Techlead dùng BMAD cho kiến trúc và c
 
 Quy trình chuẩn của tài liệu này là **Agile Scrum**: backlog và sprint quản lý trên tracker của team; Techlead làm rõ requirement với customer và BA; story có AC; dev tạo MR, Techlead review.
 
-Cả hai bộ đều **không quản lý nhịp sprint**: không có sprint có thời hạn, ước lượng, velocity hay Scrum Master. Chúng là công cụ cho từng hoạt động trong sprint. Bảng đối chiếu từng hoạt động của BMAD nằm ở [mục 6 của onboarding](../bmad-method/docs/bmad-method-onboarding.md#6-bmad-trong-agile-scrum).
+Cả hai bộ đều **không quản lý nhịp sprint** (không có sprint theo tuần, ước lượng story point, velocity hay Scrum Master). Tuy nhiên, BMAD v7 đã tiến sát Scrum hơn hẳn nhờ **Sofia (PO)**, EARS AC và đồng bộ tracker ngoài. Bảng chi tiết từng hoạt động của BMAD v7 nằm ở [mục 6 của onboarding](../bmad-method/docs/bmad-method-onboarding.md#6-bmad-v7-trong-agile-scrum).
 
-| Hoạt động Scrum | BMAD | Matt Pocock |
+| Hoạt động Scrum | BMAD v7.3.0 | Matt Pocock (`688f28b`) |
 |---|---|---|
-| Nhận requirement từ customer/BA vào backlog | **Mạnh**: `bmad-spec` gom biên bản, email, BRD thành spec kèm câu hỏi mở; `bmad-prd` viết hoặc thẩm định tài liệu yêu cầu | `/to-questionnaire` soạn câu hỏi gửi customer/BA; `/domain-modeling` dựng glossary thuật ngữ nghiệp vụ |
-| Backlog Refinement | **Mạnh**: `forge-idea`, `party-mode` (thêm persona customer, BA, QA), `advanced-elicitation`, `bmad-review` soát AC | `/grilling` phỏng vấn làm rõ |
-| Story có AC | **Khớp tốt**: epic/story có AC; spec của `bmad-build` yêu cầu AC dạng Given/When/Then | `/to-tickets` chia ticket có cạnh chặn; ít chú trọng AC hơn |
-| Definition of Ready | **Có**: cổng readiness PASS/CONCERNS/FAIL | Không có |
-| Sprint Planning, ước lượng | Không có | Không có |
-| Theo dõi tiến độ | `sprint-status.yaml` là file riêng, **trùng với tracker**; có thể bỏ qua | `/setup-matt-pocock-skills` trỏ được vào tracker thật hoặc thư mục local |
-| Code trong sprint | `bmad-build`; story từ kế hoạch BMAD thì tự nạp epic context | `/implement`, `/tdd`, `/diagnosing-bugs` |
-| Không tự push, dev tự tạo MR | **Khớp**: `bmad-build` chỉ commit cục bộ, "NEVER auto-push" | Khớp: không skill nào tự push |
-| Review MR, Definition of Done | `bmad-code-review` (3 lớp), `bmad-walkthrough` | `/code-review` (Standards + Spec) |
-| Dự án chỉ có unit test hoặc không có test | `bmad-build` vẫn chạy; `bmad-qa-generate-e2e-tests` cần E2E được | `/tdd` cần chạy được test |
-| Sprint Retrospective | `bmad-retrospective` theo **epic** | `/retro` theo **phiên làm việc** |
-| Đổi scope giữa sprint | `bmad-correct-course` | Không có |
-| Máy làm việc | Cần cài `uv` + Python; thiếu thì `bmad-build` dừng | Không cần gì thêm |
+| Nhận requirement từ customer/BA vào backlog | **Rất mạnh**: `bmad-distill` nén biên bản/email; Mary (`brd`/`brief`) hoặc John (`prd`); `bmad-deep-recon` đối chiếu tài liệu mâu thuẫn | `/to-questionnaire` soạn bảng hỏi gửi customer/BA; `/domain-modeling` dựng glossary thuật ngữ nghiệp vụ |
+| Backlog Refinement | **Rất mạnh**: `forge-idea`, `party-mode`, `AE`, Sofia viết Refined Stories (EARS), `bmad-review` soát AC | `/grilling` phỏng vấn làm rõ |
+| Story có AC & truy vết | **Rất khớp**: mệnh đề EARS dẫn `E0X-REQ-xx`, `INV-N`, `OKR-N`; `tickets.py trace` kiểm tra độ phủ tất định | `/to-tickets` chia tracer bullet có cạnh chặn; ít chú trọng ma trận truy vết hơn |
+| Definition of Ready | **Có**: `tickets.py trace` + Epic Inception (John/Sally/Winston/Sofia) | Không có |
+| Sprint Planning, ước lượng | Làm trên tracker; Sofia có thể kết nối Jira / Linear / GitHub Issues | Làm trên tracker; `/setup-matt-pocock-skills` kết nối GitHub / GitLab / local |
+| Code trong sprint | **Amelia (`bmad-agent-dev`)**: `BUILD`, `DEBUG`, `TEST`, `ORCHESTRATE`; xuất `*-result.md` | `/implement`, `/implement-spec`, `/tdd`, `/diagnosing-bugs` |
+| Không tự push, dev tự tạo MR | **Khớp**: Amelia chỉ commit cục bộ (hoặc `commit = "none"`), không bao giờ tự push | **Khớp**: `/implement` commit cục bộ (trước review), không tự push |
+| Review MR, Definition of Done | **`bmad-code-review`** (review PR trong worktree tạm, `low`/`medium`/`high`, `review_model`), `bmad-walkthrough`, `bmad-review` | `/code-review` (2 trục Standards + Spec, phủ cả uncommitted work) |
+| Dự án chỉ có unit test hoặc không có test | Amelia vẫn chạy (ghi `NOT VERIFIED` phần chưa kiểm); action `TEST` tự viết black-box E2E | `/tdd` cần chạy được test |
+| Retrospective | `bmad-retrospective` chạy được theo **phiên, nhánh, PR hoặc epic**, vừa cải thiện check/rules vừa nghiệm thu epic | `/retro` theo **phiên làm việc**, tập trung cải thiện môi trường agent |
+| Đổi scope giữa sprint | **Sofia (`REPLAN`)**: đo blast radius và điều phối cập nhật tài liệu gốc | Không có |
+| Máy làm việc | Cần Node 22+ và **`uv`/Python** trên mọi máy chạy skill | Không cần runtime ngoài khi chạy |
 
 ### 2.6. Chạy trên Claude Code, Copilot, Antigravity, Kiro
 
 Ngữ cảnh dùng: **Kiro** cho công việc chung trong team; **Claude Code và Antigravity** cho việc cá nhân. Copilot giữ trong bảng để tham khảo.
 
-| Công cụ | BMAD | Matt Pocock |
+| Công cụ | BMAD v7.3.0 | Matt Pocock (`688f28b`) |
 |---|---|---|
-| Claude Code | Có, đủ tính năng (subagent, `agent-team` của party mode) | Có (`npx skills -a claude-code` hoặc plugin) |
-| GitHub Copilot | Bộ cài 6.12.4 ở đây không chọn Copilot. Mã nguồn `bmad-build` tính tới Copilot (không có subagent thì chạy tuần tự). **Chưa kiểm chứng** | Có (`npx skills -a github-copilot` hoặc plugin) |
-| Antigravity | Có (đích `antigravity-cli` → `.agents/skills/`). **Chưa kiểm chứng** | Đọc `.agents/skills/` thì thấy. **Chưa kiểm chứng** |
-| Kiro | Có (đích `kiro` → `.kiro/skills/`). **Chưa kiểm chứng** | **Chưa kiểm chứng** |
-| Điều kiện chung | `uv` + Python trên mọi máy | Không |
+| Chuẩn cài đặt | **Chung chuẩn `.agents/skills/` + `skills-lock.json`**, hỗ trợ 70+ công cụ (`npx bmad-method --list-tools`) | Cùng chuẩn `.agents/skills/` + `skills-lock.json` (hoặc plugin) |
+| Claude Code | Có (`-t claude-code` → `.claude/skills/`), đủ subagent và `agent-team` | Có (`npx skills -a claude-code` hoặc plugin) |
+| GitHub Copilot | Có (`-t github-copilot` hoặc `universal` → `.agents/skills/`). Thiếu subagent thì dùng review `low`. **Chưa kiểm chứng** | Có (`npx skills -a github-copilot` hoặc plugin) |
+| Antigravity | Có (`-t antigravity` / `universal` → `.agents/skills/`). **Chưa kiểm chứng** | Đọc `.agents/skills/` thì thấy. **Chưa kiểm chứng** |
+| Kiro | Có (`-t kiro-cli` → `.kiro/skills/`). **Chưa kiểm chứng trên v7** | **Chưa kiểm chứng** |
+| Điều kiện chung | Node 22+ và **`uv`/Python** | Không |
 | Skill chỉ cho một công cụ | `agent-team` (Claude Code) | `git-guardrails-claude-code`, `claude-handoff` |
 
 ---
@@ -112,20 +117,23 @@ Ngữ cảnh dùng: **Kiro** cho công việc chung trong team; **Claude Code v�
 
 Đối chiếu theo từng tình huống cụ thể (14 case study của bộ Matt Pocock): xem [case-study-matt-pocock-voi-bmad.md](./case-study-matt-pocock-voi-bmad.md).
 
-**Chỉ BMAD có:**
+**Chỉ BMAD v7 có:**
 
-- Phản biện ý tưởng bằng nhiều persona (`party-mode`, `forge-idea` với giọng "người ngoài"), có kết luận Hardened/Killed.
-- Tài liệu sản phẩm đầy đủ: brief, PRFAQ, PRD, UX hai lớp, có reviewer và thẩm định.
-- Research thị trường, đối thủ, tiếng nói người dùng.
-- Cổng readiness PASS/CONCERNS/FAIL trước khi giao dev; correct course giữa sprint; retro nghiệm thu theo epic.
+- Phản biện đa góc nhìn với nhiều persona (`party-mode`, `forge-idea`, `AE` hai agent phản biện ngắn).
+- Hệ sinh thái tài liệu sản phẩm & kỹ thuật thống nhất qua `bmad-facilitate` (35 template của `method` từ Brief, PRFAQ, PRD phân tầng, 8 template UX/Brand, đến 12 template kiến trúc/migration/security).
+- **Sofia (PO)** + **Intent-Spec Tree** + EARS + `tickets.py trace` + **`REPLAN`** khi đổi scope giữa chừng.
+- `bmad-distill` (nén nguồn dài có trích đoạn), `bmad-shard-pro` (tách tài liệu không mất dữ liệu), `bmad-deep-recon` đọc cả codebase/Git/PDF/CSV/SQLite.
+- `bmad-code-review` review PR trong Git worktree tạm, chọn `review_model`, audit cả repo theo đợt; Amelia `TEST` viết black-box E2E.
+- Hệ module mở rộng (`toolsmith` + `bmad-eval`, `creative`, `founder`) và `rules.toml` dùng chung xuyên repo/worktree.
 
 **Chỉ Matt Pocock có:**
 
-- `/diagnosing-bugs`: kỷ luật sửa bug khó (dựng vòng phản hồi trước khi đoán).
-- `/triage` cho bug và yêu cầu dồn đống.
-- `/domain-modeling` (glossary, ADR) và `/codebase-design`, `/improve-codebase-architecture`: giữ codebase dễ cho agent làm việc.
-- `/wayfinder` cho việc quá lớn còn mù mờ.
-- `/handoff`, phase boundaries: kỷ luật quản lý context.
+- `/diagnosing-bugs`: kỷ luật 6 phase với 10 cách dựng feedback loop chặt trước khi đưa giả thuyết (sâu hơn chế độ `DEBUG` của Amelia cho bug chập chờn/hiệu năng).
+- `/triage` cho bug và yêu cầu bên ngoài dồn đống.
+- `/domain-modeling` (kỷ luật chủ động chất vấn thuật ngữ, `GLOSSARY.md` / `GLOSSARY-MAP.md` theo bounded context, ADR) và `/codebase-design` + `/improve-codebase-architecture` (deep module, deletion test, *design it twice*, báo cáo HTML).
+- `/wayfinder` cho việc mù mờ nhiều quyết định phụ thuộc chưa rõ hình dạng (fog of war).
+- `/teach` (dạy học nhiều phiên), `/to-questionnaire` (soạn bảng hỏi gửi người ngoài), `/wizard` (sinh bash wizard cho bước thủ công), `/pr` (mô tả PR chuẩn), `/loop-me`, `/handoff`, `perfect-docs`, `software-factory`.
+- Không đòi hỏi `uv`/Python lúc chạy.
 
 ---
 
@@ -133,68 +141,65 @@ Ngữ cảnh dùng: **Kiro** cho công việc chung trong team; **Claude Code v�
 
 | Vai | Loại việc | Nên dùng | Ghi chú |
 |---|---|---|---|
-| PM | Ý tưởng mới, còn mơ hồ | **BMAD**: `bmad-brainstorming` → `bmad-forge-idea` | Matt `/grill-me` cũng được nếu chỉ cần làm rõ, không cần nhiều góc nhìn |
-| PM | Phản biện chéo trước khi viết PRD | **BMAD**: `bmad-party-mode --mode subagent` → `bmad-forge-idea` | Xem case study 01 |
-| PM | Viết hoặc thẩm định PRD, brief, PRFAQ | **BMAD** | Matt không có skill tương ứng |
-| PM | Nghiên cứu thị trường, đối thủ | **BMAD**: `bmad-deep-recon` | |
-| PM | Tính năng nhỏ trong sản phẩm đang chạy | **Matt**: `/grill-with-docs` → `/to-spec` | Đủ, nhẹ hơn; dùng BMAD nếu cần PRD chính thức |
-| Techlead | Kiến trúc cho sản phẩm hoặc module mới | **BMAD**: `bmad-architecture` | Kết hợp Matt `/domain-modeling` để chốt thuật ngữ và ADR |
-| Techlead | Chia việc cho team | **BMAD**: `bmad-create-epics-and-stories` + readiness gate | Matt `/to-tickets` nhẹ hơn, hợp khi không có PRD |
-| Techlead | Review MR | **Matt** `/code-review` (theo coding standards + spec); thêm `bmad-walkthrough` khi thay đổi lớn, khó đọc | `bmad-code-review` cũng được, nặng hơn |
-| Techlead | Dự án có sẵn, không có tài liệu | **Cả hai**: `bmad-project-context` cho `AGENTS.md`; Matt `/domain-modeling` + `/improve-codebase-architecture` | Xem case study 01 của bộ Matt |
-| Techlead | Thay đổi lớn giữa sprint | **BMAD**: `bmad-correct-course` | |
-| Techlead | Việc quá lớn, chưa thấy đường | **Matt**: `/wayfinder` | BMAD thì đi đủ flow plan |
-| Dev | Ticket nhỏ, bug thường | **Matt**: `/implement` (hoặc `/tdd` nếu có test) | |
-| Dev | Bug khó, chập chờn, chậm | **Matt**: `/diagnosing-bugs` | BMAD không có |
-| Dev | Story đến từ kế hoạch BMAD (có epic, `sprint-status.yaml`) | **BMAD**: `bmad-build` | Nó tự nạp epic context và cập nhật sprint status |
-| Dev | Tự review trước khi gửi MR | **Matt**: `/code-review` | |
-| Dev | Refactor | **Matt**: `/improve-codebase-architecture`, `/codebase-design` | |
+| PM | Ý tưởng mới, còn mơ hồ | **BMAD**: `bmad-brainstorming` → `bmad-forge-idea` | Matt `/grill-me` đủ dùng nếu chỉ cần làm rõ nhanh |
+| PM | Phản biện chéo trước khi viết PRD | **BMAD**: `bmad-party-mode` (subagent) → `bmad-forge-idea` | Xem case study 01 |
+| PM | Viết hoặc thẩm định Brief, PRFAQ, PRD, UX | **BMAD**: Mary, John, Sally trên `bmad-facilitate` | Matt không có tương đương |
+| PM | Gom biên bản họp dài, nghiên cứu thị trường/đối thủ | **BMAD**: `bmad-distill`, `bmad-deep-recon` | |
+| PM | Tính năng nhỏ trong sản phẩm đang chạy | **Matt**: `/grill-with-docs` → `/to-spec` (hoặc **BMAD** John `prd-epic`) | Matt nhẹ hơn khi không cần Intent-Spec Tree |
+| Techlead | Kiến trúc cho sản phẩm / module / migration / security | **BMAD**: Winston (`arch-spine`, `arch-epic`, `migration-plan`, `security-review`…) | Kết hợp Matt `/domain-modeling` cho glossary |
+| Techlead | Chia việc & kiểm soát độ phủ yêu cầu cho team | **BMAD**: Sofia (`bmad-agent-po`) + `tickets.py trace` | Matt `/to-tickets` nhẹ hơn khi không có PRD |
+| Techlead | Review MR / PR lớn hoặc audit codebase | **BMAD**: `bmad-code-review` (PR worktree tạm, `medium`/`high`) + `bmad-walkthrough`; **Matt**: `/code-review` cho review nhanh 2 trục Standards + Spec | BMAD v7 đã rất mạnh ở review PR & audit |
+| Techlead | Dự án có sẵn, không có tài liệu | **Cả hai**: `bmad-deep-recon` (codebase/Git) + `bmad-project-context` + Winston `arch-spine`; Matt `/domain-modeling` + `/improve-codebase-architecture` | Xem case study 01 |
+| Techlead | Thay đổi lớn giữa sprint | **BMAD**: Sofia (`REPLAN`) | |
+| Techlead | Việc quá lớn, chưa thấy đường | **Matt**: `/wayfinder` | BMAD đi từ Program/Initiative khi đã rõ hướng hơn |
+| Dev | Ticket nhỏ, bug thường | **Matt**: `/implement` (hoặc `/tdd`); **BMAD**: Amelia `BUILD` (review `low`/`medium`) | Matt nhẹ hơn, không cần `uv` |
+| Dev | Bug khó, chập chờn, hiệu năng | **Matt**: `/diagnosing-bugs` | Amelia `DEBUG` dùng được cho bug rõ hơn, nhưng chưa sâu bằng `/diagnosing-bugs` |
+| Dev | Story từ kế hoạch BMAD v7 (hoặc chạy song song cả epic) | **BMAD**: Amelia (`bmad-agent-dev`: `BUILD` / `ORCHESTRATE` / `TEST`) | Tự đọc `context:` trong ticket, chạy check, xuất `*-result.md` |
+| Dev | Tự review trước khi gửi MR | **Matt**: `/code-review` (phủ cả uncommitted work) hoặc **BMAD**: `bmad-code-review` | |
+| Dev | Refactor sâu, thiết kế deep module | **Matt**: `/improve-codebase-architecture`, `/codebase-design` (kết hợp Amelia `REFACTOR`/`SIMPLIFY` nếu đang dùng BMAD) | |
 
 ### Riêng câu hỏi "dev nên dùng cái nào"
 
-**Mặc định dùng Matt Pocock**, vì:
-
-1. Trong Scrum, dev nhận story từ backlog trên tracker của team, thường không kèm bộ PRD/epic do BMAD sinh. Lợi thế lớn nhất của `bmad-build` (tự nạp epic context, cập nhật sprint status) không dùng tới.
-2. Matt có các skill dev cần mà BMAD không có: sửa bug khó, triage, refactor, quản lý context.
-3. Không cần cài `uv`/Python trên mọi máy dev.
-
-**Dùng `bmad-build` khi** dự án được lên kế hoạch hoàn toàn bằng BMAD (có spine, epic, story, sprint status), hoặc khi bạn muốn quy trình có điểm duyệt spec bắt buộc (CHECKPOINT 1) và 3 lớp review cho mỗi thay đổi.
+- **Mặc định vẫn nên dùng Matt Pocock** khi team dùng tracker độc lập (không chạy Intent-Spec Tree của BMAD), cần các kỷ luật dev sâu (sửa bug khó, triage, deep module, glossary), và không muốn cài `uv`/Python trên mọi máy dev.
+- **Chuyển sang Amelia (`bmad-agent-dev`) của BMAD v7 khi** dự án đã lên kế hoạch bằng BMAD v7 (có `story-*.md` EARS, `tickets.py trace`), hoặc muốn dùng bộ khả năng tích hợp mới của 7.3: `ORCHESTRATE` đa worktree, `TEST` viết E2E, `*-result.md` lưu bằng chứng AC, và thang review `none`/`low`/`medium`/`high` có `review_model` riêng.
 
 ---
 
 ## 5. Kết hợp hai bộ
 
-Cách kết hợp đề xuất: **BMAD cho phần lên kế hoạch, Matt Pocock cho phần code.**
+Cách kết hợp đề xuất: **BMAD v7 cho phần lên kế hoạch, truy vết và review PR lớn; Matt Pocock cho kỷ luật code, sửa bug khó và giữ codebase khoẻ.**
 
 ```mermaid
 flowchart TD
-    subgraph "Repo tài liệu (PM, Techlead) — cài BMAD"
-      A[forge-idea / party-mode] --> B[prd] --> C[architecture] --> D[epics & stories] --> E[readiness gate]
+    subgraph "Repo tài liệu (PM, PO, Techlead) — cài BMAD v7"
+      A["forge-idea / party-mode / distill"] --> B["Mary / John (PRD) + Sally (UX)"]
+      B --> C["Winston (arch-spine / arch-epic)"]
+      C --> D["Sofia (Intent-Spec Tree + EARS Stories + trace)"]
     end
     subgraph "Repo code (Dev) — cài Matt Pocock"
-      F["/implement hoặc /tdd"] --> G["/code-review"] --> H(["MR → Leader"])
+      F["/implement hoặc /tdd (hoặc /diagnosing-bugs)"] --> G["/code-review"] --> H(["MR → Leader"])
     end
-    E -- "Story + AC (Given/When/Then)<br/>+ AD-n liên quan" --> F
+    D -- "Refined Story (EARS, INV-N, OKR-N)<br/>+ AD-n liên quan" --> F
 ```
 
-**Chỗ bàn giao:** một story có AC rõ, kèm các quyết định kiến trúc (`AD-n`) liên quan. Đưa vào ticket trên tracker; dev dùng ticket đó làm đầu vào cho `/implement`, và `/code-review` dùng nó làm trục Spec.
+**Chỗ bàn giao:** một `story-<slug>.md` (EARS + `INV-N` + `context:`) kèm các quyết định kiến trúc (`AD-n`) liên quan. Đưa vào ticket trên tracker; dev dùng ticket đó làm đầu vào cho `/implement`, và `/code-review` dùng nó làm trục Spec.
 
-**Vì sao nên tách repo** (suy luận từ mã nguồn, chưa kiểm chứng):
+**Vì sao vẫn nên tách repo** (hoặc cẩn thận khi cài chung):
 
-- `bmad-build` có description rất rộng ("dùng khi người dùng giao một tính năng, story, bug fix… một link issue cũng tính") và là skill agent tự gọi được. Cài chung với Matt trong repo code, agent dễ chọn `bmad-build` khi bạn định dùng `/implement`.
-- Hai bộ cùng có review (`bmad-code-review`, `bmad-review`, `/code-review`) và retro (`bmad-retrospective`, `/retro`) với cách làm khác nhau; để chung dễ gọi nhầm.
-- Đầu ra BMAD (`_bmad-output/`) là tài liệu sản phẩm, hợp với repo tài liệu hơn repo code.
-
-Nếu buộc phải để chung một repo: gọi skill bằng tên đầy đủ, và cân nhắc chỉ cài phần BMAD cần dùng.
+- Từ v7, cả hai bộ đều cài vào `.agents/skills/` và dùng chung `skills-lock.json`, nên cài chung về mặt kỹ thuật rất dễ, nhưng **dễ trùng ý định kích hoạt**:
+  - `bmad-agent-dev` (Amelia) có description bao phủ gần như mọi việc code/bugfix/refactor/test; để chung với `/implement` hay `/diagnosing-bugs` thì agent dễ chọn nhầm (đặc biệt trên công cụ bỏ qua `disable-model-invocation`).
+  - Hai bộ cùng có review (`bmad-code-review`, `bmad-review`, `/code-review`) và retro (`bmad-retrospective`, `/retro` — ở v7 hai cái này còn rất giống mục tiêu).
+  - Đầu ra BMAD (`_bmad-output/`) vẫn thiên về tài liệu sản phẩm và cây ticket, hợp repo tài liệu hoặc một workspace tách biệt hơn.
+- Nếu vẫn để chung một repo (như repo tra cứu này): luôn gọi skill bằng **tên đầy đủ** (`/implement`, `/bmad-agent-dev`, `/code-review`, `/bmad-code-review`).
 
 ---
 
 ## 6. Việc cần kiểm chứng khi chạy thật
 
-- [ ] Party mode `session` và `--mode subagent` khác nhau thế nào về chất lượng phản biện và token (case study 01).
-- [ ] **Ưu tiên:** BMAD trên Kiro (công cụ dùng cho công việc): skill có được nhận, script `uv` có chạy, subagent có chạy, có đụng với spec của Kiro không.
-- [ ] BMAD trên Antigravity (việc cá nhân).
-- [ ] BMAD trên Copilot khi đọc từ `.agents/skills/`.
+- [ ] Party mode mặc định và `with subagents` khác nhau thế nào về chất lượng phản biện và token (case study 01).
+- [ ] **Ưu tiên:** BMAD v7.3 trên Kiro (`-t kiro-cli` → `.kiro/skills/`): skill có được nhận, `/bmad setup` và `uv` có chạy trơn, subagent có chạy, có đụng với spec của Kiro không.
+- [ ] BMAD v7.3 trên Antigravity (việc cá nhân, đọc từ `.agents/skills/`).
+- [ ] BMAD v7.3 trên Copilot khi đọc từ `.agents/skills/` (nhất là mức review `low` vs `medium`).
 - [ ] Matt Pocock trên Kiro (đặc biệt: Kiro có bỏ qua `disable-model-invocation` không) và Antigravity.
-- [ ] Cài chung hai bộ trong một repo có làm agent gọi nhầm skill không.
-- [ ] Token thật cho một việc nhỏ: `bmad-build` oneshot so với `/implement`.
+- [ ] Cài chung BMAD v7 và Matt Pocock trong một repo code thật có làm agent gọi nhầm `bmad-agent-dev` / `bmad-code-review` / `bmad-retrospective` không.
+- [ ] So sánh token và chất lượng thực tế: Amelia `ORCHESTRATE` (`medium`) so với `/implement-spec`; Amelia `DEBUG` so với `/diagnosing-bugs`.

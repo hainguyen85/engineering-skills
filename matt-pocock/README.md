@@ -6,7 +6,7 @@ Thư mục này (trong repo [`engineering-skills`](../README.md)) gom các tài 
 - **hỏi về tình huống thực tế**: kể bối cảnh, agent đề xuất cách ghép skill và đọc mã nguồn skill để trả lời;
 - **gửi tài liệu nhập môn** cho người mới.
 
-Phiên bản skill: repo nguồn ngày 2026-10-31 (commit `4ae2317`), 37 skill. Chi tiết trong `../skills-lock.json` và mục 9 của tài liệu tham chiếu.
+Phiên bản skill: repo nguồn ngày 2026-12-23 (commit `688f28b`), 39 skill. Chi tiết trong `../skills-lock.json` và mục 9 của tài liệu tham chiếu.
 
 ## Cấu trúc
 
@@ -14,13 +14,13 @@ Phiên bản skill: repo nguồn ngày 2026-10-31 (commit `4ae2317`), 37 skill. 
 matt-pocock/
 ├── CLAUDE.md                  ← chỉ đường cho agent khi hỏi về bộ Matt Pocock
 ├── docs/
-│   ├── matt-pocock-skills.md              ← tài liệu tham chiếu (cả 38 skill, kiến trúc, nhật ký cập nhật)
+│   ├── matt-pocock-skills.md              ← tài liệu tham chiếu (cả 39 skill, kiến trúc, nhật ký cập nhật)
 │   ├── matt-pocock-skills-onboarding.md   ← hướng dẫn nhập môn, có case study
 │   └── matt-pocock-autonomous-loops.md    ← vòng lặp tự động với /implement-spec
 └── case-studies/              ← tình huống thực tế đã gặp (mẫu trong README của thư mục)
 ```
 
-Mã nguồn 37 skill (chỉ để đọc) nằm ở gốc repo: `../.agents/skills/<tên>/`; nguồn và hash của từng skill trong `../skills-lock.json`.
+Mã nguồn 39 skill (chỉ để đọc) nằm ở gốc repo: `../.agents/skills/<tên>/`; nguồn và hash của từng skill trong `../skills-lock.json`.
 
 ## Gửi tài liệu nhập môn
 
@@ -32,8 +32,8 @@ Phân vân giữa bộ này và BMAD Method (khi nào dùng cái nào, theo vai 
 
 ```bash
 # chạy ở gốc repo, nơi có skills-lock.json
-npx skills@latest update -p -y   # cập nhật các skill đã có trong skills-lock.json
-git diff --stat .agents/skills   # xem skill nào đổi (kèm cả skill BMAD nếu có đổi)
+npx skills@latest update -p -y --discover   # cập nhật skill đã cài và thêm skill mới
+git diff --stat .agents/skills              # xem skill nào đổi (cả BMAD vì dùng chung skills-lock.json)
 ```
 
-Sau đó đọc `git diff` của từng skill Matt Pocock, cập nhật `docs/` ở thư mục này và thêm một mục vào nhật ký (mục 9 của tài liệu tham chiếu). Nếu lệnh `update` tạo thêm `.claude/skills/`, thư mục này đã được bỏ qua trong `.gitignore` ở gốc.
+Nếu repo nguồn xoá một skill, gỡ bằng `npx skills@latest remove <tên> -y`. Sau đó đọc `git diff` của từng skill Matt Pocock, cập nhật `docs/` ở thư mục này và thêm một mục vào nhật ký (mục 9 của tài liệu tham chiếu). Nếu lệnh `update` tạo thêm `.claude/skills/`, thư mục này đã được bỏ qua trong `.gitignore` ở gốc.

@@ -4,7 +4,7 @@
 
 Tài liệu này mô tả bộ skill [mattpocock/skills](https://github.com/mattpocock/skills): các skill được tổ chức thế nào, chúng nối với nhau ra sao, và dùng từng skill khi nào. Nội dung được rút ra từ chính các file `SKILL.md` của bộ skill.
 
-**Phiên bản mô tả:** repo nguồn ngày 2026-10-31 (commit `4ae2317`). Những gì đổi so với bản trước nằm ở [mục 9](#9-nhật-ký-cập-nhật).
+**Phiên bản mô tả:** repo nguồn ngày 2026-12-23 (commit `688f28b`). Những gì đổi so với bản trước nằm ở [mục 9](#9-nhật-ký-cập-nhật).
 
 Thuật ngữ gốc của bộ skill (frontier, seam, tracer bullet…) được giữ nguyên tiếng Anh vì các skill dùng chính những từ này để điều khiển hành vi của agent; dịch đi sẽ mất móc nối.
 
@@ -12,7 +12,7 @@ Thuật ngữ gốc của bộ skill (frontier, seam, tracer bullet…) được
 
 ## 1. Tóm tắt
 
-- **38 skill**, chia theo thư mục gốc trên repo nguồn: `engineering` (20), `productivity` (7), `misc` (4), `in-progress` (7). Riêng `software-factory` hiện chưa cài được bằng `npx skills` (xem §7.4), nên bản cài trong repo có 37 skill.
+- **39 skill** (tất cả đều đã cài trong repo), chia theo thư mục gốc trên repo nguồn: `engineering` (20), `productivity` (7), `misc` (3), `in-progress` (9).
 - Bộ skill xoay quanh **một main flow**: *ý tưởng → phỏng vấn làm rõ → spec → ticket → TDD → review → PR → retro*. Có ba **on-ramp** nhập vào main flow (`/triage`, `/diagnosing-bugs`, `/wayfinder`), một skill bảo dưỡng codebase, một lớp **vocabulary** chạy bên dưới, và một nhóm skill **standalone**.
 - Không nhớ dùng skill nào thì gõ **`/ask-matt`**: đó là skill router, chỉ đường tới các skill còn lại.
 - Trước flow kỹ thuật đầu tiên phải chạy **`/setup-matt-pocock-skills`** (một lần cho mỗi repo): nó cho các skill biết issue nằm ở đâu, nhãn triage là gì, và glossary/ADR đặt ở đâu.
@@ -28,7 +28,7 @@ Thuật ngữ gốc của bộ skill (frontier, seam, tracer bullet…) được
 | Làm một ticket (hoặc một việc nhỏ) | `/implement` |
 | Làm cả spec song song bằng subagent | `/implement-spec` |
 | Viết code test-first | `/tdd` |
-| Review một nhánh / PR so với một mốc | `/code-review` |
+| Review một nhánh / PR / thay đổi chưa commit so với một mốc | `/code-review` |
 | Viết mô tả PR | `/pr` (agent tự gọi) |
 | Nhìn lại một phiên làm việc để cải thiện môi trường cho agent | `/retro` |
 | Issue/bug do người khác gửi vào, cần phân loại | `/triage` |
@@ -43,6 +43,8 @@ Thuật ngữ gốc của bộ skill (frontier, seam, tracer bullet…) được
 | Chuyển việc sang phiên/công cụ/người khác | `/handoff` |
 | Học một chủ đề qua nhiều phiên | `/teach` |
 | Viết skill, `AGENTS.md`, `CLAUDE.md` | `/writing-for-agents` |
+| Thiết kế, tái cấu trúc hoặc kiểm tra docs site cho thư viện | `perfect-docs` (in-progress) |
+| Trợ lý điều phối việc dài hạn qua subagent và wiki có ngày tháng | `/ea` (in-progress) |
 
 ---
 
@@ -82,8 +84,9 @@ Nếu cài dạng plugin thì không có `.agents/skills/`, `.claude/skills/` v�
 
 Cập nhật bản cài bằng `npx skills`:
 
-- `npx skills@latest update -p -y` cập nhật các skill **đã cài** của project. Lệnh này không thêm skill mới.
-- Skill mới xuất hiện trên repo nguồn phải cài riêng: `npx skills@latest add mattpocock/skills --skill <tên> -a claude-code -a github-copilot`.
+- `npx skills@latest update -p -y` cập nhật các skill **đã cài** của project; thêm `--discover` để cài luôn skill mới phát hiện từ cùng nguồn.
+- Muốn cài một skill ở một commit cố định: `npx skills@latest add mattpocock/skills --skill <tên>` (hoặc xem hướng dẫn pin commit trong README repo nguồn).
+- Gỡ skill đã bị xoá ở repo nguồn: `npx skills@latest remove <tên> -y`.
 - Muốn biết bản mới đổi gì: nếu repo commit `.agents/skills/` thì xem `git diff` sau khi update; nếu không thì xem lịch sử commit của repo nguồn.
 
 Mỗi skill là một thư mục có `SKILL.md`. Phần frontmatter quyết định cách skill được gọi; phần thân là quy trình hoặc tài liệu tham chiếu. Tài liệu dài được tách sang file anh em (ví dụ `tdd/mocking.md`, `triage/AGENT-BRIEF.md`) và chỉ được đọc khi cần. Bộ skill gọi cách làm này là *progressive disclosure*.
@@ -95,9 +98,9 @@ Mỗi skill là một thư mục có `SKILL.md`. Phần frontmatter quyết đ�
 - **Model-invoked** (không có `disable-model-invocation`): `description` luôn nằm trong context của agent, nên agent tự gọi được khi thấy hợp, và **skill khác gọi được nó**. Cái giá là luôn tốn context.
 - **User-invoked** (`disable-model-invocation: true`): chỉ người gõ `/tên` mới gọi được, skill khác không gọi được. Không tốn context, nhưng người dùng phải nhớ là skill đó tồn tại. `/ask-matt` sinh ra để giảm gánh nhớ này.
 
-| Model-invoked (15): agent và skill khác gọi được | User-invoked (23): chỉ người gõ lệnh |
+| Model-invoked (15): agent và skill khác gọi được | User-invoked (24): chỉ người gõ lệnh |
 |---|---|
-| `grilling`, `domain-modeling`, `codebase-design`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `prototype`, `research`, `wizard`, `writing-for-agents`, `git-guardrails-claude-code`, `setup-pre-commit`, `migrate-to-shoehorn`, `scaffold-exercises` | `ask-matt`, `setup-matt-pocock-skills`, `grill-me`, `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `triage`, `wayfinder`, `improve-codebase-architecture`, `retro`, `handoff`, `claude-handoff`, `wait-what`, `to-questionnaire`, `teach`, `loop-me`, `setup-ts-deep-modules`, `writing-fragments`, `writing-shape`, `writing-beats`, `software-factory` |
+| `grilling`, `domain-modeling`, `codebase-design`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `prototype`, `research`, `wizard`, `writing-for-agents`, `git-guardrails-claude-code`, `migrate-to-shoehorn`, `scaffold-exercises`, `perfect-docs` | `ask-matt`, `setup-matt-pocock-skills`, `grill-me`, `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `triage`, `wayfinder`, `improve-codebase-architecture`, `retro`, `handoff`, `claude-handoff`, `wait-what`, `to-questionnaire`, `teach`, `loop-me`, `setup-ts-deep-modules`, `writing-fragments`, `writing-shape`, `writing-beats`, `software-factory`, `ea` |
 
 Quy luật dễ thấy: **các skill "nguyên liệu"** (phỏng vấn, từ vựng, TDD, review) là model-invoked để skill khác dựng lên trên được, còn **các skill "quy trình"** (flow) là user-invoked vì chỉ nên chạy khi người dùng chủ động muốn.
 
@@ -175,11 +178,11 @@ flowchart LR
 
 #### Cài riêng một skill
 
-Không bắt buộc cài cả bộ. Một skill dùng được một mình khi nó **không gọi skill khác** và **không cần cấu hình** của `/setup-matt-pocock-skills`. Bảng dưới rút ra từ việc tìm "Call the Skill tool" và "`/setup-matt-pocock-skills`" trong từng `SKILL.md` (commit `4ae2317`):
+Không bắt buộc cài cả bộ. Một skill dùng được một mình khi nó **không gọi skill khác** và **không cần cấu hình** của `/setup-matt-pocock-skills`. Bảng dưới rút ra từ việc tìm "Call the Skill tool" và "`/setup-matt-pocock-skills`" trong từng `SKILL.md` (commit `688f28b`):
 
 | Nhóm | Skill | Cài kèm |
 |---|---|---|
-| **Độc lập** | `teach`, `to-questionnaire`, `wait-what`, `handoff`, `claude-handoff`, `prototype`, `research`, `wizard`, `pr`, `diagnosing-bugs`, `grilling`, `domain-modeling`, `codebase-design`, `writing-for-agents`, `git-guardrails-claude-code`, `setup-pre-commit`, `migrate-to-shoehorn`, `scaffold-exercises`, `writing-fragments`, `writing-shape`, `writing-beats`, `software-factory` | Không cần gì |
+| **Độc lập** | `teach`, `to-questionnaire`, `wait-what`, `handoff`, `claude-handoff`, `prototype`, `research`, `wizard`, `pr`, `diagnosing-bugs`, `grilling`, `domain-modeling`, `codebase-design`, `writing-for-agents`, `git-guardrails-claude-code`, `migrate-to-shoehorn`, `scaffold-exercises`, `writing-fragments`, `writing-shape`, `writing-beats`, `software-factory`, `perfect-docs` | Không cần gì |
 | **Cần skill khác** | `grill-me` | `grilling` |
 | | `grill-with-docs` | `grilling`, `domain-modeling` |
 | | `loop-me` | `grilling` |
@@ -187,6 +190,7 @@ Không bắt buộc cài cả bộ. Một skill dùng được một mình khi n
 | | `retro` | `writing-for-agents` |
 | | `improve-codebase-architecture` | `codebase-design`, `grilling`, `domain-modeling` |
 | | `implement` | `tdd` (kéo theo `codebase-design`), `code-review`; cần cấu hình tracker nếu truyền tham chiếu ticket |
+| | `ea` | Chạy được một mình cho việc giao/ghi wiki; dùng đầy đủ quy trình thì cài kèm `retro`, `to-spec`, `to-tickets`, `implement-spec` |
 | **Cần skill khác và cấu hình** | `triage` | `grilling`, `domain-modeling` + `/setup-matt-pocock-skills` |
 | | `wayfinder` | `grilling`, `domain-modeling`, `research`, `prototype` + `/setup-matt-pocock-skills` |
 | | `implement-spec` | `tdd`, `codebase-design`, `code-review` + `/setup-matt-pocock-skills` |
@@ -214,7 +218,7 @@ Các skill không chứa đường dẫn hay lệnh cố định cho một track
 |---|---|---|
 | `docs/agents/issue-tracker.md` | **Local markdown** dưới `.scratch/`: spec ở `.scratch/<feature>/spec.md`, ticket ở `.scratch/<feature>/issues/NN-<slug>.md`, trạng thái ghi bằng dòng `Status:`, bình luận nằm dưới `## Comments`, map của wayfinder ở `.scratch/<effort>/map.md` | `to-spec`, `to-tickets`, `triage`, `wayfinder`, `implement-spec`, `code-review` |
 | `docs/agents/triage-labels.md` | 5 nhãn mặc định: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix` | `triage`, `to-spec`, `to-tickets` (gắn `ready-for-agent`) |
-| `docs/agents/domain.md` | Single-context: `GLOSSARY.md` và `docs/adr/` ở gốc repo; chưa có thì bỏ qua, không nhắc | Mọi skill có bước khám phá code: `tdd`, `diagnosing-bugs`, `to-spec`, `to-tickets`, `triage`, `improve-codebase-architecture`, `pr`, `wait-what`… |
+| `docs/agents/domain.md` | Single-context: `GLOSSARY.md` và `docs/adr/` ở gốc repo (hoặc multi-context với `GLOSSARY-MAP.md` nếu có nhiều bounded context); chưa có thì bỏ qua | Mọi skill có bước khám phá code: `tdd`, `diagnosing-bugs`, `to-spec`, `to-tickets`, `triage`, `improve-codebase-architecture`, `pr`, `wait-what`… |
 
 Đổi tracker (GitHub, GitLab, Jira…) chỉ cần sửa `docs/agents/issue-tracker.md` hoặc chạy lại `/setup-matt-pocock-skills`; không phải sửa skill nào. Đây là điểm tách bạch chính của kiến trúc: **skill mô tả quy trình, repo mô tả nơi chốn**.
 
@@ -224,7 +228,7 @@ Phần lớn skill không giữ trạng thái riêng. Thứ còn lại sau mỗi
 
 | Sản phẩm | Vị trí | Skill tạo ra |
 |---|---|---|
-| Glossary nghiệp vụ | `GLOSSARY.md` (tạo khi có thuật ngữ đầu tiên) | `domain-modeling` (qua `grill-with-docs`, `triage`, `wayfinder`, `improve-codebase-architecture`) |
+| Glossary nghiệp vụ | `GLOSSARY.md` (hoặc `GLOSSARY-MAP.md` cho nhiều bounded context, tạo khi có thuật ngữ đầu tiên) | `domain-modeling` (qua `grill-with-docs`, `triage`, `wayfinder`, `improve-codebase-architecture`) |
 | Quyết định kiến trúc | `docs/adr/0001-<slug>.md` | `domain-modeling` |
 | Spec | `.scratch/<feature>/spec.md` | `to-spec` |
 | Ticket | `.scratch/<feature>/issues/NN-<slug>.md` | `to-tickets` |
@@ -238,10 +242,11 @@ Phần lớn skill không giữ trạng thái riêng. Thứ còn lại sau mỗi
 | Chuẩn code cho reviewer | `CODING_STANDARDS.md` | `retro` đề xuất, `code-review` đọc |
 | Không gian học | `MISSION.md`, `RESOURCES.md`, `NOTES.md`, `GLOSSARY.md`, `lessons/`, `reference/`, `learning-records/`, `assets/` (trong thư mục chạy `/teach`) | `teach` |
 | Spec workflow cá nhân | `workflows/*.md`, `NOTES.md` | `loop-me` |
+| Wiki lịch sử có ngày tháng | Thư mục wiki chung (có `index.md`) | `ea` |
 
 ### 2.7. Các nguyên lý xuyên suốt
 
-Đọc hết 38 skill sẽ thấy cùng một bộ nguyên lý lặp lại. Hiểu các nguyên lý này thì đoán được skill sẽ làm gì:
+Đọc hết 39 skill sẽ thấy cùng một bộ nguyên lý lặp lại. Hiểu các nguyên lý này thì đoán được skill sẽ làm gì:
 
 - **Facts là việc của agent, decisions là việc của người.** Khi phỏng vấn, agent tự tra những gì tra được (gửi subagent đi đọc code) và chỉ hỏi người những điều cần người quyết. Mỗi câu hỏi kèm câu trả lời agent đề xuất.
 - **Frontier.** Mọi việc được tổ chức thành đồ thị phụ thuộc, và lúc nào cũng làm ở "rìa" của đồ thị: những việc đã đủ tiền đề. Xem [§2.8](#28-frontier-làm-ở-rìa-của-đồ-thị).
@@ -521,7 +526,7 @@ Dùng khi viết skill, `AGENTS.md`, `CLAUDE.md`. Các khái niệm chính: **co
 
 ---
 
-## 7. Danh mục đầy đủ 38 skill
+## 7. Danh mục đầy đủ 39 skill
 
 Ký hiệu: **U** = user-invoked (chỉ gõ `/tên`), **M** = model-invoked (agent tự gọi được). Nhóm theo thư mục trên repo nguồn.
 
@@ -529,37 +534,37 @@ Ký hiệu: **U** = user-invoked (chỉ gõ `/tên`), **M** = model-invoked (age
 
 | Skill | Gọi | Làm gì | Dùng khi | Đầu ra |
 |---|---|---|---|---|
-| `ask-matt` | U | Router: mô tả main flow, on-ramp, ranh giới phase, standalone. Đọc `SKILL.md` của skill liên quan trước khi khẳng định skill đó làm gì hay khuyên bỏ bước nào | Không nhớ dùng skill nào | Lời khuyên |
-| `setup-matt-pocock-skills` | U | Cấu hình tracker, nhãn triage, layout domain docs. Gặp `CONTEXT.md` / `CONTEXT-MAP.md` kiểu cũ thì đề nghị `git mv` sang `GLOSSARY.md` / `GLOSSARY-MAP.md`. Chọn GitHub/GitLab thì phải có remote truy cập được (`gh repo view` / `glab repo view` chạy được), và tự tạo các nhãn triage còn thiếu | Lần đầu dùng bộ skill trong một repo, hoặc khi đổi tracker | `CLAUDE.md` + `docs/agents/*.md` |
+| `ask-matt` | U | Router: mô tả main flow, 3 on-ramp, ranh giới phase, standalone. Đọc `SKILL.md` của skill liên quan trước khi khẳng định skill đó làm gì hay khuyên bỏ bước nào | Không nhớ dùng skill nào | Lời khuyên |
+| `setup-matt-pocock-skills` | U | Cấu hình tracker, nhãn triage, layout domain docs (`single-context` hoặc `multi-context` theo bounded context với `GLOSSARY-MAP.md`). Gặp `CONTEXT.md` kiểu cũ là glossary thì đề nghị `git mv` sang `GLOSSARY.md`. Trên GitLab: nhắc dùng `pr` cho MR. Chọn GitHub/GitLab cần remote truy cập được và tự tạo nhãn triage còn thiếu | Lần đầu dùng bộ skill trong một repo, hoặc khi đổi tracker | `CLAUDE.md` / `AGENTS.md` + `docs/agents/*.md` |
 | `grill-with-docs` | U | `grilling` + `domain-modeling` | Làm rõ ý tưởng khi đang ở trong repo | `GLOSSARY.md`, ADR |
 | `to-spec` | U | Tổng hợp cuộc trò chuyện thành spec, không phỏng vấn | Sau khi grill xong, việc nhiều phiên | `.scratch/<feature>/spec.md` |
-| `to-tickets` | U | Chia thành tracer-bullet ticket có blocking edges; wide refactor dùng expand–contract. Trên tracker thật: dùng quan hệ blocking gốc của tracker (khi đó bỏ mục "Blocked by" trong ticket); nếu nguồn là một issue có sẵn thì ticket thành sub-issue của issue đó | Sau `/to-spec` (hoặc từ kế hoạch bất kỳ) | `.scratch/<feature>/issues/NN-*.md` |
-| `implement` | U | Đọc ticket từ tracker và nhắc lại tiêu đề, code bằng `tdd`, typecheck thường xuyên, chạy cả bộ test cuối cùng, `code-review`, commit lên nhánh hiện tại | Một ticket, hoặc việc nhỏ ngay trong phiên | Commit |
-| `implement-spec` | U | Điều phối subagent, mỗi subagent bắt đầu với context mới: exploration → **mỗi ticket một implementer mới** (worktree riêng, `tdd`) → merger → `code-review` → sửa bằng một implementer mới → dọn worktree | Muốn build cả spec song song | Integration branch (+ draft PR nếu tracker đóng việc bằng PR) |
-| `tdd` | M | Vòng red → green ở seam đã thống nhất; mỗi seam đề xuất kèm một dòng "bắt được gì, bỏ sót gì". Chống test dính implementation, test lặp lại logic code (tautological), viết test hàng loạt (horizontal slicing). Refactor không thuộc vòng lặp mà thuộc bước review | Viết tính năng/sửa bug test-first | Test + code |
-| `code-review` | M | Review hai trục bằng hai sub-agent song song, chạy foreground, context mới: **Standards** (mọi file chuẩn code tìm được trong repo, bắt buộc có `CODING_STANDARDS.md` / `CONTRIBUTING.md` nếu tồn tại, + 12 code smell của Fowler) và **Spec** (thiếu, thừa, sai so với spec); không trộn hay xếp hạng chung | Review nhánh/PR/WIP so với một mốc | Báo cáo `## Standards` + `## Spec` |
-| `pr` | M | Template mô tả PR: Summary (hình nhỏ nhất thể hiện thay đổi), Evidence trước/sau, Merge Danger (one-way/two-way door, blast radius) | Agent viết mô tả PR | Mô tả PR |
-| `retro` | U | Đề xuất cải thiện môi trường theo 7 nhóm: navigation, automated checks, coding standards, global AGENTS.md, tool economy, no-ops, information access | Sau một lần build, nhất là khi trục trặc | Danh sách đề xuất theo mức nghiêm trọng |
+| `to-tickets` | U | Chia thành tracer-bullet ticket có blocking edges; wide refactor dùng expand–contract. Trên tracker thật: dùng quan hệ blocking gốc của tracker; nếu nguồn là một issue có sẵn thì mục `Parent` (tuỳ chọn) ghi tiêu đề + tham chiếu parent issue và biến ticket thành sub-issue | Sau `/to-spec` (hoặc từ kế hoạch bất kỳ) | `.scratch/<feature>/issues/NN-*.md` |
+| `implement` | U | Đọc ticket (và spec liên quan nếu có) từ tracker rồi nhắc lại tiêu đề, code bằng `tdd`, typecheck thường xuyên, chạy cả bộ test cuối cùng, **commit lên nhánh hiện tại**, rồi chạy `code-review` cho mọi commit trong phiên (commit phần sửa lên trên) | Một ticket, hoặc việc nhỏ ngay trong phiên | Commit |
+| `implement-spec` | U | Điều phối, giao **toàn bộ việc hands-on kể cả debugging** cho subagent có context mới: exploration → **mỗi ticket một implementer mới** (worktree riêng, `tdd`) → merger → `code-review` → sửa bằng một implementer mới → viết lại PR body, comment review report lên draft PR và mark ready → dọn worktree | Muốn build cả spec song song | Integration branch (+ PR nếu tracker đóng việc bằng PR) |
+| `tdd` | M | Vòng red → green ở seam đã thống nhất; mỗi seam đề xuất kèm một dòng "bắt được gì, bỏ sót gì". Chống 4 anti-pattern: dính implementation, tautological, **mock drift** (boundary mock phải bám nguồn độc lập), và horizontal slicing. Refactor thuộc bước review | Viết tính năng/sửa bug test-first | Test + code |
+| `code-review` | M | Review hai trục bằng hai sub-agent song song, chạy foreground, context mới, phủ **cả thay đổi chưa commit và untracked file** (`git diff --merge-base` + `git ls-files --others`), không giới hạn 400 từ: **Standards** (mọi file chuẩn code + 12 code smell của Fowler) và **Spec** (thiếu, thừa, sai so với spec); không trộn hay xếp hạng chung | Review nhánh/PR/WIP so với một mốc | Báo cáo `## Standards` + `## Spec` |
+| `pr` | M | Template mô tả PR/MR: Summary (hình nhỏ nhất thể hiện thay đổi), Evidence trước/sau, Merge Danger (one-way/two-way door, blast radius) | Agent viết mô tả PR/MR | Mô tả PR/MR |
+| `retro` | U | Nạp `writing-for-agents` (style guide cho steering file), đề xuất cải thiện môi trường theo 7 nhóm: navigation, automated checks, coding standards, global AGENTS.md, tool economy, no-ops, information access | Sau một lần build, nhất là khi trục trặc | Danh sách đề xuất theo mức nghiêm trọng |
 | `triage` | U | State machine cho issue/PR bên ngoài (xem §4) | Issue tồn đọng | Nhãn, agent brief, `.out-of-scope/` |
 | `diagnosing-bugs` | M | 6 phase, xoay quanh feedback loop chặt (xem §4) | Bug khó, flaky, hồi quy, chậm | Fix + regression test |
-| `wayfinder` | U | Map các ticket quyết định, fog of war (xem §4) | Việc khổng lồ, mù mờ | Map + quyết định → `/to-spec` |
-| `improve-codebase-architecture` | U | Tìm cơ hội deepening, báo cáo HTML, phỏng vấn (xem §5) | Bảo dưỡng định kỳ | Báo cáo HTML, ý tưởng refactor |
+| `wayfinder` | U | Map các ticket quyết định, fog of war (xem §4). Ticket `research` luôn chặn một ticket `grilling`; map chỉ xong khi mục `Not yet specified` đã trống; quyết định chốt ghi dưới `## Decisions so far` | Việc khổng lồ, mù mờ | Map + quyết định → `/to-spec` |
+| `improve-codebase-architecture` | U | Tìm cơ hội deepening, báo cáo HTML, phỏng vấn (nạp đồng thời `grilling` và `domain-modeling`) (xem §5) | Bảo dưỡng định kỳ | Báo cáo HTML, ý tưởng refactor |
 | `codebase-design` | M | Từ vựng deep module (xem §6) | Thiết kế interface/seam | Ngôn ngữ chung |
-| `domain-modeling` | M | Từ vựng nghiệp vụ, glossary, ADR (xem §6) | Bàn về thuật ngữ, ghi ADR | `GLOSSARY.md`, ADR |
-| `prototype` | M | Code dùng một lần trả lời một câu hỏi thiết kế. **LOGIC**: một file HTML có nút bấm điều khiển state machine, logic là module thuần mang đi được. **UI**: nhiều biến thể trên cùng route, chuyển bằng `?variant=` | Câu hỏi phải thấy mới quyết được | Prototype + nhánh `prototype/<name>` |
+| `domain-modeling` | M | Từ vựng nghiệp vụ (bounded context, in đậm thuật ngữ glossary khác trong định nghĩa, qualify danh từ chung như *Message Action*), glossary, ADR (khi code đổi hướng thì viết ADR mới nhắc cách cũ trong Considered Options và xoá ADR cũ) (xem §6) | Bàn về thuật ngữ, ghi ADR | `GLOSSARY.md` / `GLOSSARY-MAP.md`, ADR |
+| `prototype` | M | Code dùng một lần trả lời một câu hỏi thiết kế, phân nhánh sang `LOGIC.md` (HTML chạy thử state machine) hoặc `UI.md` (nhiều biến thể trên cùng route, chuyển bằng `?variant=`) | Câu hỏi phải thấy mới quyết được | Prototype + nhánh `prototype/<name>` |
 | `research` | M | Agent chạy nền (context mới) tra nguồn gốc (docs chính thức, source, spec), ghi file Markdown có trích dẫn | Cần dữ kiện ngoài repo | File ghi chú trong repo |
-| `wizard` | M | Sinh script bash tương tác từ `template.sh`: mở URL, hỏi giá trị (ẩn secret), ghi `.env` (có quote đúng), `gh secret`, xác nhận trước bước không đảo ngược được | Bước chỉ con người làm được | Script wizard |
+| `wizard` | M | Sinh script bash tương tác từ `template.sh`: mở URL, hỏi giá trị (ẩn secret, hỏi lại nếu giá trị `.env` cũ không decode được thay vì xoá trắng), chịu được terminal không có `tput dim`, ghi `.env`, `gh secret`, xác nhận trước bước không đảo ngược được | Bước chỉ con người làm được | Script wizard |
 
 ### 7.2. Productivity (7)
 
 | Skill | Gọi | Làm gì | Dùng khi |
 |---|---|---|---|
-| `grilling` | M | Primitive phỏng vấn: cây quyết định, mỗi round hỏi cả frontier, mỗi câu kèm đề xuất và được viết sao cho "yes" là chấp nhận đề xuất; agent tự tra facts (giao subagent context mới), người quyết. Xong khi frontier rỗng | Gọi trực tiếp khi muốn phỏng vấn trần, không wrapper |
+| `grilling` | M | Primitive phỏng vấn: cây quyết định, mỗi round hỏi cả frontier, mỗi câu kèm đề xuất và được viết sao cho "yes" là chấp nhận đề xuất; agent tự tra facts (giao subagent context mới), người quyết. Xong khi frontier rỗng **và mọi fact đã được tra cứu** | Gọi trực tiếp khi muốn phỏng vấn trần, không wrapper |
 | `grill-me` | U | `grilling`, không lưu gì | Làm rõ kế hoạch/thiết kế/bài viết **không** gắn với repo |
-| `handoff` | U | Viết tài liệu bàn giao vào thư mục temp (`$TMPDIR`, không có thì `/tmp`; Windows là `%TEMP%`): có mục *suggested skills*, trỏ tới artifact có sẵn thay vì chép lại, che thông tin nhạy cảm. Tham số = mục tiêu phiên sau | Đổi công cụ/thư mục, giao người khác, tách việc phụ |
+| `handoff` | U | Viết tài liệu bàn giao vào thư mục temp (`$TMPDIR`, không có thì `/tmp`; Windows là `%TEMP%`): mở đầu bằng ngày giờ kèm cảnh báo trạng thái có thể đã cũ, có mục *suggested skills*, trỏ tới artifact có sẵn thay vì chép lại, che thông tin nhạy cảm. Tham số = mục tiêu phiên sau | Đổi công cụ/thư mục, giao người khác, tách việc phụ |
 | `wait-what` | U | Bắt agent nói lại điều vừa nói, kèm context, bằng tiếng Anh kỹ thuật giản lược (ASD-STE100) và thuật ngữ của `GLOSSARY.md` | Câu trả lời vừa rồi khó hiểu |
 | `to-questionnaire` | U | Chỉ hỏi người dùng về **việc gửi** (gửi cho ai, cần nhận lại gì; mỗi bước hỏi một lần), rồi viết bảng hỏi nhắm đúng khoảng trống kiến thức, câu quan trọng nhất trước, mỗi câu một ý. Ghi `to-questionnaire-<slug>.md` vào **thư mục hiện tại**; không tự gửi | Thông tin cần nằm trong đầu người khác. Hay dùng giữa buổi grill cho các câu PENDING (§3) |
-| `teach` | U | Dạy một chủ đề qua nhiều phiên: mission, lesson HTML ngắn, tài liệu tra cứu, learning record, vùng phát triển gần (ZPD), retrieval practice/spacing. Xem chi tiết bên dưới | Học một kỹ năng/khái niệm mới |
+| `teach` | U | Dạy một chủ đề qua nhiều phiên: mission, lesson HTML ngắn (chỉ trích dẫn URL đã mở trong phiên), tài liệu tra cứu, learning record, vùng phát triển gần (ZPD), retrieval practice/spacing. Xem chi tiết bên dưới | Học một kỹ năng/khái niệm mới |
 | `writing-for-agents` | M | Hướng dẫn viết tài liệu cho agent (xem §6) | Viết/sửa skill, `CLAUDE.md`, `AGENTS.md` |
 
 #### `teach`: dùng thế nào
@@ -569,7 +574,7 @@ Ký hiệu: **U** = user-invoked (chỉ gõ `/tên`), **M** = model-invoked (age
 1. **Tạo một thư mục riêng cho chủ đề** và mở agent tại đó. Skill coi thư mục hiện tại là không gian học và tạo nhiều file, nên đừng chạy trong repo code. Mỗi chủ đề một thư mục.
 2. **Gọi:** `/teach <chủ đề>`.
 3. **Lần đầu, agent hỏi vì sao bạn muốn học** và ghi vào `MISSION.md`. Đây là bước quan trọng nhất: mọi bài học bám vào mục tiêu này. Đổi mục tiêu thì nói với agent; agent xác nhận, sửa `MISSION.md` và ghi một learning record.
-4. **Học từng bài:** mỗi bài là một file HTML ngắn trong `lessons/`, agent tự mở. Mỗi bài có một mục tiêu nhỏ làm được ngay, quiz hoặc bài tập có phản hồi tức thì, link tới nguồn chính thống, và lời nhắc hỏi lại agent khi chưa hiểu.
+4. **Học từng bài:** mỗi bài là một file HTML ngắn trong `lessons/`, agent tự mở. Mỗi bài có một mục tiêu nhỏ làm được ngay, quiz hoặc bài tập có phản hồi tức thì, link tới nguồn chính thống (**chỉ trích dẫn URL agent đã thực sự mở trong phiên**), và lời nhắc hỏi lại agent khi chưa hiểu.
 5. **Phiên sau:** mở lại thư mục, gõ `/teach`. Không nêu chủ đề thì agent đọc `MISSION.md` và learning record để chọn bài tiếp theo trong **vùng phát triển gần (ZPD)**: đủ khó để phải cố, không quá sức.
 
 Thư mục học sau vài phiên:
@@ -579,44 +584,48 @@ Thư mục học sau vài phiên:
 ├── MISSION.md            ← vì sao học (nền của mọi bài)
 ├── RESOURCES.md          ← nguồn uy tín agent tìm được
 ├── NOTES.md              ← sở thích học của bạn ("ví dụ bằng Java", "ngắn thôi")
-├── GLOSSARY.md           ← thuật ngữ, chỉ ghi khi bạn đã dùng đúng; bài sau phải dùng đúng từ này
 ├── lessons/0001-….html   ← bài học, thường chỉ đọc một lần
 ├── reference/*.html      ← cheat sheet: bản cô đọng, thứ bạn sẽ quay lại xem
 ├── learning-records/0001-….md  ← điều đã học được (giống ADR cho việc học)
 └── assets/               ← CSS, widget quiz dùng chung giữa các bài
 ```
 
+*(Lưu ý: file `GLOSSARY-FORMAT.md` mồ côi trong `teach` đã bị xoá ở bản 2026-12-06; nếu muốn quản lý `GLOSSARY.md` trong thư mục học, kết hợp thêm skill `domain-modeling`.)*
+
 Cách skill dạy:
 
 | Nguyên tắc | Ý nghĩa |
 |---|---|
-| **Kiến thức → kỹ năng → trải nghiệm thực tế** | Kiến thức lấy từ nguồn uy tín, không từ trí nhớ của model. Kỹ năng luyện qua bài tập có phản hồi. Trải nghiệm thực tế thì agent chỉ cho bạn một **cộng đồng** (forum, nhóm) |
+| **Kiến thức → kỹ năng → trải nghiệm thực tế** | Kiến thức lấy từ nguồn uy tín, không từ trí nhớ của model (chỉ trích URL đã mở trong phiên). Kỹ năng luyện qua bài tập có phản hồi. Trải nghiệm thực tế thì agent chỉ cho bạn một **cộng đồng** (forum, nhóm) |
 | **Nhớ lâu, không chỉ "thấy quen"** | *Retrieval practice* (tự nhớ lại), *spacing* (giãn cách), *interleaving* (trộn chủ đề gần nhau). "Đọc thấy hiểu" thường là ảo giác |
 | **Kiến thức dễ, kỹ năng khó vừa đủ** | Giải thích phải dễ để không chiếm trí nhớ làm việc; luyện tập phải khó, vì cố nhớ lại mới tạo trí nhớ dài hạn |
 | **Quiz không lộ đáp án** | Các lựa chọn dài bằng nhau, vị trí đáp án đúng thay đổi giữa các câu |
 
-### 7.3. Misc (4)
+### 7.3. Misc (3)
+
+*(Skill `setup-pre-commit` đã bị xoá khỏi repo nguồn ngày 2026-12-14, PR #1602.)*
 
 | Skill | Gọi | Làm gì | Ghi chú |
 |---|---|---|---|
 | `git-guardrails-claude-code` | M | Cài hook `PreToolUse` chặn `git push`, `reset --hard`, `clean -f`, `branch -D`, `checkout .` / `restore .` | Hỏi phạm vi: project (`.claude/settings.json`) hay global (`~/.claude/settings.json`). Hook là script bash |
-| `setup-pre-commit` | M | Husky + lint-staged (Prettier) + typecheck + test ở pre-commit | Repo Node; tự nhận diện npm/pnpm/yarn/bun |
 | `migrate-to-shoehorn` | M | Thay `as` trong test bằng `fromPartial` / `fromAny` / `fromExact` của `@total-typescript/shoehorn` | Chỉ dùng cho code test |
 | `scaffold-exercises` | M | Tạo cấu trúc bài tập `XX-section/XX.YY-exercise/{problem,solution,explainer}` qua được `ai-hero-cli internal lint` | Riêng cho repo khoá học của Matt Pocock |
 
-### 7.4. In-progress (7), đang thử nghiệm ở repo nguồn
+### 7.4. In-progress (9), đang thử nghiệm ở repo nguồn
 
 Nhóm này không có trong plugin, có thể đổi hoặc biến mất bất cứ lúc nào. Cài từng skill bằng `npx skills@latest add mattpocock/skills --skill=<tên>`.
 
 | Skill | Gọi | Làm gì |
 |---|---|---|
 | `claude-handoff` | U | Như `handoff` nhưng khởi chạy luôn agent nền. Tóm tắt được ghi vào file temp rồi truyền vào `claude --bg --name "<tên>" -- "$(cat <file>)"`, để shell không chạy backtick hay mở rộng `$` trong tóm tắt. **Chỉ chạy với Claude Code** |
+| `ea` | U | **Mới (đổi tên từ `chief-of-staff`).** Trợ lý điều hành: giữ context sạch bằng cách giao việc cho background subagent (context mới, truyền context pointer) và ghi nhớ kiến thức bền vào một **wiki lịch sử có ngày tháng + commit** (`index.md`, 3 thao tác Ingest / Query / Lint). Sau khi gặp *friction* sẽ đề xuất sửa môi trường làm việc. Gọi được `retro` và chuỗi `to-spec` → `to-tickets` → `implement-spec` |
 | `loop-me` | U | Phỏng vấn để viết spec cho các *workflow* lặp lại trong đời/công việc (trigger, checkpoint, push right, brief) vào `workflows/*.md` |
-| `setup-ts-deep-modules` | U | Cài dependency-cruiser để mỗi package TS là một deep module: chỉ import qua file gốc, thư mục con là private, test đi qua entry point, cấm vòng phụ thuộc; chứng minh luật có hiệu lực bằng chu trình pass → fail → pass |
+| `perfect-docs` | M | **Mới.** Trạng thái đích cho docs site của một thư viện: Quick start (mỗi mode một bản), **Learn** (dạy concept theo learning graph không vòng lặp), **Guides**, **Reference** (mỗi export một entry), một sự thật một "home", kèm 5 automated check trong CI (Examples, Coverage, Cross-links, Links, Redirects) và style review |
+| `setup-ts-deep-modules` | U | Cài dependency-cruiser để mỗi package TS là một deep module: chỉ import qua file gốc (bắt cả `type-only` deep imports qua `tsPreCompilationDeps: true`), thư mục con là private, test đi qua entry point, cấm vòng phụ thuộc; chứng minh luật có hiệu lực bằng chu trình pass → fail → pass |
+| `software-factory` | U | Bộ từ vựng để thiết kế một *software factory*: hệ thống agent biến ticket, PR và lịch chạy thành code đã merge. Gọi kèm một buổi grilling. Đã sửa lỗi YAML và cài được bằng `npx skills`. Xem chi tiết bên dưới |
 | `writing-fragments` | U | Viết, pha **explore**: phỏng vấn để thu thập các mảnh viết rời vào một file, ngăn cách bằng `---`, chưa dựng cấu trúc |
 | `writing-shape` | U | Viết, pha **exploit**: từ đống nguyên liệu, chọn mở bài, viết từng đoạn một, tranh luận về hình thức (văn xuôi/list/bảng/callout) |
 | `writing-beats` | U | Viết, pha **exploit**: dựng bài theo từng "beat", kiểu chọn-đường-đi; mỗi beat chỉ được dựa vào khái niệm đã được *grounded* |
-| `software-factory` | U | **Mới.** Bộ từ vựng để thiết kế một *software factory*: hệ thống agent biến ticket, PR và lịch chạy thành code đã merge. Gọi kèm một buổi grilling. Xem chi tiết bên dưới |
 
 Ba skill viết đi thành chuỗi: `writing-fragments` (thu thập) → `writing-shape` hoặc `writing-beats` (dựng bài). Cả ba dùng chung khái niệm **grounding**: một khái niệm phải được người đọc biết sẵn hoặc đã được giới thiệu ở phần trước thì phần sau mới được dựa vào.
 
@@ -642,11 +651,6 @@ Quy tắc chính:
 - **Mua dịch vụ, tự xây task.** Mỗi dịch vụ là một "ô" cần chọn sản phẩm. Skill có sẵn các bản khảo sát: `TICKET-TRACKERS.md`, `GIT-HOSTS.md`, `RUNNERS.md`, `OBSERVABILITY-PLATFORMS.md`, và `EXAMPLE-TASKS.md` cho các task giải bài toán phổ biến.
 - **Hỏi đủ 5 câu cho mỗi task:** cái gì trigger nó; nó làm gì, đọc và ghi dịch vụ nào; nó trigger gì tiếp; người quay lại ở đâu; cái gì ngăn hai run làm trùng một việc.
 
-> [!WARNING]
-> Ở commit `4ae2317`, `description` trong frontmatter của `software-factory` chứa dấu `: ` mà không đặt trong ngoặc kép. YAML không đọc được, nên `npx skills add` bỏ qua skill này ("YAML parse error"). Chờ repo nguồn sửa, rồi cài bằng `npx skills@latest add mattpocock/skills --skill software-factory`.
-
-Repo nguồn còn một skill thử nghiệm **không được liệt kê** trong README: `chief-of-staff` (theo đuổi một mục tiêu dài hạn trong một phiên bằng cách điều phối subagent, ghi nhớ vào một wiki có ngày tháng và trích commit). Tài liệu này không tính nó vào 38 skill.
-
 ---
 
 ## 8. Ví dụ: một vòng làm việc với tracker local
@@ -665,7 +669,7 @@ Với tracker local markdown, toàn bộ dấu vết nằm trong `.scratch/`. V�
      .scratch/skill-x/issues/03-xuat-bao-cao.md       Blocked by: 01
 /clear
 /implement .scratch/skill-x/issues/01-khung-skill.md
-   → /tdd ở seam đã thống nhất → /code-review → commit
+   → /tdd ở seam đã thống nhất → commit → /code-review (và commit phần sửa nếu có)
 /clear
 /implement .scratch/skill-x/issues/02-buoc-doc-input.md
    …
@@ -690,6 +694,38 @@ Một ticket local trông như sau (theo template của `to-tickets`):
 ---
 
 ## 9. Nhật ký cập nhật
+
+### 2026-12-26: cập nhật lên repo nguồn ngày 2026-12-23 (commit `688f28b`)
+
+69 commit mới so với bản `4ae2317` (2026-10-31). Tổng số skill cài trong repo tăng từ 37 lên **39** (đủ 100% skill trên repo nguồn).
+
+**Thêm / Xoá / Đổi tên:**
+
+- **Mới:** `perfect-docs` (in-progress, model-invoked) — chuẩn đích cho docs site của thư viện (Quick starts, Learn theo learning graph, Guides, Reference, 5 CI check).
+- **Mới (đổi tên từ `chief-of-staff`):** `ea` (in-progress, user-invoked) — trợ lý điều phối việc dài hạn qua subagent và wiki lịch sử có ngày tháng + commit.
+- **Đã cài được `software-factory`:** repo nguồn đã sửa lỗi YAML frontmatter (#1453) và thêm CI kiểm tra frontmatter cho mọi `SKILL.md` (#1455).
+- **Xoá:** `setup-pre-commit` (misc, PR #1602).
+
+**Thay đổi hành vi đáng chú ý:**
+
+| Skill | Thay đổi |
+|---|---|
+| `implement` | Fetch kèm spec của ticket nếu có; **commit trước** rồi mới gọi `code-review` để review toàn bộ các commit trong phiên, commit phần sửa lên trên |
+| `implement-spec` | Delegate **toàn bộ việc hands-on kể cả debugging** cho subagent; với draft PR thì viết lại PR body (giữ closing ref), comment review report lên PR rồi mới mark ready |
+| `code-review` | Review cả **uncommitted work + untracked files** (`git diff --merge-base` + `git ls-files --others`); bỏ giới hạn 400 từ trên report của sub-agent |
+| `grilling` | Không hỏi tiếp trong lúc sub-agent đang explore; phiên chỉ xong khi frontier rỗng **và mọi fact đã được tra cứu** |
+| `wayfinder` | Ticket `research` luôn chặn một ticket `grilling`; map chỉ xong khi `Not yet specified` trống; để skill `prototype` tự định nghĩa ticket prototype; ghi quyết định dưới `## Decisions so far` |
+| `domain-modeling` | Bám khái niệm bounded context (Fowler); in đậm thuật ngữ glossary khác ngay trong định nghĩa; qualify danh từ chung khi có nhiều nghĩa trong một context; quy định khi code đổi hướng thì viết ADR mới nhắc cách cũ trong Considered Options và xoá ADR cũ |
+| `setup-matt-pocock-skills` | Gợi ý `GLOSSARY-MAP.md` theo bounded context thay vì chỉ dựa vào dấu hiệu monorepo; không tự đổi tên `CONTEXT.md` nếu nó là file agent context; trên GitLab nhắc dùng `pr` cho MR và sửa lệnh thành `glab mr note create`; GitHub wayfinder frontier query đọc trực tiếp API `sub_issues` |
+| `tdd` | Thêm anti-pattern **mock drift** (boundary mock phải lấy hành vi từ nguồn độc lập) |
+| `to-tickets` | Mục `Parent` thành tuỳ chọn và ghi kèm tiêu đề của parent issue |
+| `improve-codebase-architecture` | Gọi đồng thời `grilling` và `domain-modeling` ở bước phỏng vấn; sửa cách gọi tên `codebase-design` |
+| `teach` | Chỉ trích dẫn URL đã thực sự mở trong phiên; xoá file `GLOSSARY-FORMAT.md` mồ côi |
+| `handoff` | Ghi ngày giờ ở đầu tài liệu kèm cảnh báo các claim có thể đã cũ |
+| `retro` | Làm rõ phạm vi `writing-for-agents` là style guide cho steering files |
+| `wizard` | Sửa `template.sh`: chịu lỗi terminal không hỗ trợ `tput dim`; hỏi lại khi gặp giá trị `.env` không decode được thay vì xoá |
+| `setup-ts-deep-modules` | Bật `tsPreCompilationDeps: true` để bắt cả type-only deep imports; giải thích cách chẩn đoán khi dependency-cruiser báo 0 module |
+| `ask-matt` | Sửa mô tả từ 2 thành 3 on-ramps; cập nhật mô tả `/implement` đọc cả ticket và spec |
 
 ### 2026-11-05: bổ sung tài liệu (bộ skill không đổi)
 
