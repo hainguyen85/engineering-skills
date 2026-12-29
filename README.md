@@ -11,6 +11,7 @@ Tài liệu so sánh giữa các bộ nằm ở [`docs/`](docs/):
 
 - [`so-sanh-voi-matt-pocock.md`](docs/so-sanh-voi-matt-pocock.md): BMAD v7.3 và Matt Pocock, khi nào dùng cái nào, theo vai PM, Techlead, Dev và theo Agile Scrum.
 - [`case-study-matt-pocock-voi-bmad.md`](docs/case-study-matt-pocock-voi-bmad.md): 14 case study của bộ Matt Pocock, mỗi cái làm bằng BMAD v7.3 thế nào.
+- [`ket-hop-kiro-bmad-matt-pocock.md`](docs/ket-hop-kiro-bmad-matt-pocock.md): nghiên cứu sâu và kế hoạch kết hợp Kiro (Spec-Driven chủ đạo) với BMAD v7.3 và Matt Pocock trong môi trường ngân hàng.
 
 ## Cấu trúc
 

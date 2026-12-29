@@ -9,6 +9,7 @@ Repo này dùng để tra cứu, hỏi đáp và so sánh các bộ skill cho AI
 | Bộ Matt Pocock (39 skill) | `matt-pocock/CLAUDE.md` | `.agents/skills/<tên>/SKILL.md`; bản đồ flow ở `.agents/skills/ask-matt/SKILL.md` |
 | BMAD Method v7.3.0 (25 skill) | `bmad-method/CLAUDE.md` | `.agents/skills/bmad/SKILL.md`, `.agents/skills/bmad-<tên>/SKILL.md`, `.agents/skills/bmod-*/`; bản đồ flow ở `.agents/skills/bmod-method/help/routing.toml` và `.agents/skills/bmod-core-tools/help/routing.toml` |
 | Chọn giữa các bộ, hoặc một tình huống có thể dùng nhiều bộ | `docs/so-sanh-voi-matt-pocock.md`, `docs/case-study-matt-pocock-voi-bmad.md` | Cả hai bộ ở trên |
+| Kết hợp với Kiro (Spec-Driven chủ đạo) / môi trường doanh nghiệp, ngân hàng | `docs/ket-hop-kiro-bmad-matt-pocock.md` | Cả hai bộ ở trên + cấu hình `.kiro/` |
 
 Skill của BMAD là `bmad`, tiền tố `bmad-`, và bản ghi module `bmod-`; skill của Matt Pocock không có các tên/tiền tố này.
 
