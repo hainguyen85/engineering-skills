@@ -3,6 +3,7 @@ code = "method"
 version = "7.3.0"
 update_source = "github:bmad-code-org/BMAD-METHOD/skills/method"
 skills = [
+  "bmad-agent-analyst",
   "bmad-agent-architect",
   "bmad-agent-pm",
   "bmad-agent-po",
@@ -12,9 +13,10 @@ required_skills = [{ skill = "bmad", version = "7.0.0", source = "github:bmad-co
 scripts = ["scripts/tickets.py", "scripts/frontmatter.py"]
 pre_install_message = ""
 post_install_message = '''
-BMad Method (curated Kiro edition) is ready for PM, PO, and Techlead upstream workflows (John, Sofia, Winston, and guided walkthroughs). Hand off approved EARS stories and architecture docs into Kiro Specs (`.kiro/specs/`), which serve as the single execution backbone in this repo.
+BMad Method (curated Kiro edition) is ready for BA, PM, PO, and Techlead upstream workflows (Mary, John, Sofia, Winston, and guided walkthroughs). Hand off approved BRDs/EARS stories and architecture docs into Kiro Specs (`.kiro/specs/`), which serve as the single execution backbone in this repo.
 '''
 tour_highlights = [
+  { skills = ["bmad-agent-analyst"], text = "**Business Analysis (Mary)** — shape ideas, analyze business rules, and author BRDs, briefs, or business cases (ready for custom bank templates via `bmad-customize`)" },
   { skills = ["bmad-agent-pm", "bmad-agent-po", "bmad-agent-architect"], text = "**Upstream Planning & Architecture (John, Sofia, Winston)** — shape PRDs, architecture contracts, and EARS story slices with traceability to hand off into Kiro Specs (`.kiro/specs/`)" },
   { skills = ["bmad-walkthrough"], text = "**Guided Diff Walkthroughs** — walk step-by-step through a complex commit, PR, file, or folder with a knowledgeable guide" },
 ]

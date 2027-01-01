@@ -4,11 +4,14 @@ version = "7.3.0"
 update_source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
 skills = [
   "bmad",
+  "bmad-advanced-elicitation",
+  "bmad-customize",
   "bmad-deep-recon",
   "bmad-distill",
   "bmad-facilitate",
   "bmad-forge-idea",
   "bmad-party-mode",
+  "bmad-shard-pro",
 ]
 required_skills = ["bmad"]
 pre_install_message = '''
@@ -48,10 +51,12 @@ The BMad Agent is ready. Ask the BMad Agent for help, a quick tour, module addit
 '''
 tour_highlights = [
   { skills = ["bmad-facilitate"], text = "**Adaptive Facilitation Engine** — coaches you interactively (freeform, step-by-step, or fast) through any structured document or custom template, sketching live visuals and HTML previews as decisions settle" },
+  { skills = ["bmad-customize"], text = "**Customize Anything** — tailor any agent's persona, workflow, or document template (e.g. bank BRD/CR templates) under `_bmad/custom/` without touching shipped files" },
   { skills = ["bmad-party-mode"], text = "**Party Mode** — bring multiple specialist personas into one lively roundtable to debate tough calls from every angle" },
   { skills = ["bmad-forge-idea"], text = "**Forge an Idea** — pressure-test a half-formed idea into `HARDENED`, `KILLED`, or `CLARIFIED` before committing to planning" },
+  { skills = ["bmad-advanced-elicitation"], text = "**Advanced Elicitation (AE)** — quick in-session critique (`AE`, `AE direct`, `AE 3`) to challenge a decision or draft" },
   { skills = ["bmad-deep-recon"], text = "**Deep Recon** — cited answers from repositories, books, datasets, reports, and internal docs" },
-  { skills = ["bmad-distill"], text = "**Distill** — distill messy transcripts, BRDs, and dumps into condensed cited notes" },
+  { skills = ["bmad-distill", "bmad-shard-pro"], text = "**Distill & Shard** — distill messy transcripts and BRDs into condensed cited notes, or split oversized specs cleanly without data loss" },
 ]
 
 # Asked by `bmad setup`. Skills read the answer as modules.core-tools.design_system.

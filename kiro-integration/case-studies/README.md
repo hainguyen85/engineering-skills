@@ -4,8 +4,7 @@ Thư mục này ghi lại kết quả kiểm chứng thực địa (đối chi�
 
 | # | Tình huống / Thử nghiệm | Vòng tinh chỉnh |
 |---|---|---|
-
-*(Chưa có bản ghi; tạo file `01-<slug>.md` khi chạy thử nghiệm thực địa đầu tiên.)*
+| [01](01-kiem-chung-thuc-dia.md) | Kiểm chứng thực địa bộ `kiro-integration` trên máy làm việc (Khối A–E) | `v0.4` |
 
 ## Mẫu ghi lại thực tế
 

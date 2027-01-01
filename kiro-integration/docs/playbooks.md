@@ -1,6 +1,6 @@
 # Playbook Thực chiến & Hướng dẫn `domain-modeling` / `codebase-design` với Kiro
 
-Sổ tay thao tác hàng ngày đi kèm [tài liệu kiến trúc `ket-hop-kiro-bmad-matt-pocock.md`](./ket-hop-kiro-bmad-matt-pocock.md) (**`v0.3`**, 18 skill dùng trực tiếp: 10 DEV trong `skills/` + 8 PM/PO/TL cô lập trong `skill-packs/upstream/` qua [`bmad-planner`](./bmad-planner.md), **Kiro Built-in `Spec` / `Bug Fix` Agent** làm trục thực thi duy nhất).
+Sổ tay thao tác hàng ngày đi kèm [tài liệu kiến trúc `ket-hop-kiro-bmad-matt-pocock.md`](./ket-hop-kiro-bmad-matt-pocock.md) (**`v0.4`**, 28 skill dùng trực tiếp: 16 DEV trong `skills/` + 12 PM/PO/TL/BA cô lập trong `skill-packs/upstream/` qua [`bmad-planner`](./bmad-planner.md), **Kiro Built-in `Spec` / `Bug Fix` Agent** làm trục thực thi duy nhất).
 
 Xem tổng quan gói và lệnh copy nhanh tại [`kiro-integration/README.md`](../README.md).
 
@@ -87,22 +87,23 @@ theo depth/locality/seam và chốt 1 phương án để đưa vào Kiro Design-
 | Sửa bug (sau khi đã khoanh chắc root cause) | `Bug Fix` (`Bugfix Spec`) | **Agent Picker → `Bug Fix`** | `/agent swap bug-fix` |
 | Review Spec & Tasks trước khi giao Implement *(chỉ đọc)* | `code-reviewer` *(Custom Agent)* | **Agent Picker → `code-reviewer`** | `/agent swap code-reviewer` |
 | Review độc lập MR / trước QA *(chỉ đọc)* | `code-reviewer` *(Custom Agent)* | **Agent Picker → `code-reviewer`** | `/agent swap code-reviewer` |
+| Lập Hồ sơ Release / CAB (nhiều MR) hoặc nháp Postmortem | `release-cab` *(Custom Agent)* | **Agent Picker → `release-cab`** | `/agent swap release-cab` |
 
 *(Nếu phiên Kiro hiện tại hỗ trợ gọi trực tiếp Built-in agent qua `invoke_sub_agent`, có thể gọi thẳng kèm đường dẫn tài liệu đầu vào. Nếu không, dừng lại và xuất khối handoff gồm: Agent đích, Cách chuyển, và Prompt dán vào.)*
 
 ---
 
-## 3. Sáu Playbook thực chiến hàng ngày
+## 3. Bảy Playbook thực chiến hàng ngày
 
-*(Sử dụng đúng 18 skill: 10 skill DEV trong [`skills/`](../skills/) và 8 skill PM/PO/TL trong [`skill-packs/upstream/`](../skill-packs/upstream/) qua `bmad-planner`.)*
+*(Sử dụng đúng 28 skill: 16 skill DEV trong [`skills/`](../skills/) và 12 skill PM/PO/TL/BA trong [`skill-packs/upstream/`](../skill-packs/upstream/) qua `bmad-planner`.)*
 
 ### Playbook 1: Nhận BRD hoặc Change Request mơ hồ
 
 **Khi dùng:** nhận ý tưởng còn non, hoặc BRD/CR/email/biên bản họp dài, còn nhiều giả định và thuật ngữ chưa thống nhất.
 
 0. *(Tuỳ chọn — nếu ý tưởng còn non, trong `bmad-planner`)* Chạy `bmad-forge-idea` (`"attack this"` / `"defend this"`) để sàng lọc thành **`HARDENED`**, **`KILLED`** hoặc **`CLARIFIED`** trước khi đầu tư viết PRD.
-1. **(PM/PO — trong `bmad-planner`)** Chạy `bmad-distill` nén BRD/biên bản họp → tách quyết định đã chốt, giả định và câu hỏi mở kèm trích đoạn gốc.
-2. **(DEV/TL — `Default` agent hoặc `bmad-planner`)** Chạy `grilling` kết hợp `domain-modeling` đối chiếu `GLOSSARY.md`. Đánh dấu `PENDING` mọi điểm chưa chắc, không để AI tự bịa.
+1. **(PM/PO/BA — trong `bmad-planner`)** Chạy `bmad-distill` nén BRD/biên bản họp *(nếu tài liệu quá dài > 50k ký tự cần giữ nguyên văn, chạy **`bmad-shard-pro`** tách thành mảnh có mục lục trước)* → tách quyết định đã chốt, giả định và câu hỏi mở kèm trích đoạn gốc.
+2. **(DEV/TL — `Default` agent hoặc `bmad-planner`)** Chạy `grilling` kết hợp `domain-modeling` đối chiếu `GLOSSARY.md`. Đánh dấu `PENDING` mọi điểm chưa chắc; có thể dùng **`prototype`** (dữ liệu giả lập) cho BA/PO xem trước luồng hoặc gõ **`AE`** (`bmad-advanced-elicitation`) để phản biện nhanh một quyết định.
 3. Xuất `to-questionnaire` gom các mục `PENDING` thành bảng hỏi phi kỹ thuật gửi BA / Risk / DBA.
 4. *(CR rủi ro cao — trong `bmad-planner`)* Chạy `bmad-party-mode` với vai Risk, Core Banking/DBA, Ops đối soát, QA để rà audit trail, idempotency, cut-off time.
 5. *(Trong `bmad-planner`)* Gọi John (`bmad-agent-pm`) hoặc Sofia (`bmad-agent-po`) xuất `story-<slug>.md` chuẩn EARS kèm `INV-N`.
@@ -157,14 +158,14 @@ Tạo task thêm regression test tại seam công khai trước khi áp bản s�
 
 1. Chạy `bmad-deep-recon` lần theo caller và lịch sử Git của module nóng.
 2. Dùng `domain-modeling` chuẩn hoá thuật ngữ vào `GLOSSARY.md` (phần chưa chắc đánh dấu `PENDING` rồi dùng `to-questionnaire` hỏi người nắm nghiệp vụ).
-3. Chốt lát cắt module sâu hơn bằng **`codebase-design`** (`DEEPENING.md`, `DESIGN-IT-TWICE.md` — gọi thêm Winston nếu đụng hợp đồng xuyên dịch vụ).
+3. Chạy **`improve-codebase-architecture`** để quét *hot spot* theo `git log`, xuất **báo cáo HTML 100% offline** (inline CSS/SVG, không CDN ngoài) so sánh *Before / After*, sau đó đi vòng `grilling` + `domain-modeling` + `codebase-design` (`DEEPENING.md`, `DESIGN-IT-TWICE.md`) để chốt lát cắt module sâu hơn.
 4. **Chuyển sang Kiro Built-in `Spec` Agent (`Design-First`)**, bắt buộc **task 1 là characterization/contract test khoá hành vi hiện hữu** trước khi thay đổi cấu trúc bên trong.
 
 ```text
 Prompt handoff vào Kiro Spec Agent:
 Tạo Feature Spec (Design-First) cho refactor module <tên-module> tại .kiro/specs/<slug>/
-theo phương án đã chốt từ codebase-design và #GLOSSARY.md. Bắt buộc Task 1 là
-characterization test khoá hành vi hiện hữu tại seam công khai trước khi đổi code bên trong.
+theo phương án đã chốt từ improve-codebase-architecture / codebase-design và #GLOSSARY.md.
+Bắt buộc Task 1 là characterization test khoá hành vi hiện hữu tại seam công khai trước khi đổi code bên trong.
 ```
 
 ### Playbook 5: Tự review, trình duyệt MR và đóng vòng cải tiến
@@ -174,7 +175,7 @@ characterization test khoá hành vi hiện hữu tại seam công khai trước
 1. **Review độc lập (`code-reviewer` — chỉ đọc):** chuyển sang Custom Agent `code-reviewer` truyền `#spec:<slug>` — báo cáo tách riêng **3 trục**: **Standards** (`CODING_STANDARDS.md`, 12 Fowler smells), **Spec** (`.kiro/specs/<slug>/`), và **Security & Banking Gate** (PII/PAN leak, auth/IDOR, injection, idempotency, rollback), kèm **`## QA Handoff Notes`** (AC đã phủ test tự động vs cần test tay trên UAT, dữ liệu/cấu hình cần chuẩn bị, phạm vi hồi quy).
 2. **MR lớn / module legacy:** ngay trong `code-reviewer`, gọi **`bmad-walkthrough`** để dẫn Techlead/reviewer đi từng bước (cần `skill-packs/upstream/bmad-walkthrough` + Python/`uv`; nếu không có, agent tự xuất lộ trình đọc theo file/luồng).
 3. **Mô tả MR / CAB / QA:** chạy `pr` sinh *Summary*, *Evidence (before/after test output)*, *Merge Danger (one-way/two-way door, blast radius)* và đính kèm `QA Handoff Notes`.
-4. **Cuối phiên / sprint:** chạy `retro` (kết hợp `writing-for-agents`) biến lỗi lặp cơ học thành hook/linter, giữ `.kiro/steering/` và `AGENTS.md` mỏng.
+4. **Cuối phiên / sprint:** chạy `retro` (kết hợp `writing-for-agents`) biến lỗi lặp cơ học thành hook/linter, giữ `.kiro/steering/` và `AGENTS.md` mỏng. *(Nếu phiên điều tra/code dài chưa xong cần chuyển sang phiên mới hoặc đồng nghiệp, dùng **`handoff`**.)*
 
 ```text
 Prompt mẫu (trong Custom Agent code-reviewer):
@@ -192,7 +193,7 @@ Báo cáo riêng 3 trục: Standards, Spec, Security & Banking Gate, kèm QA Han
    - **`requirements.md`:** câu EARS rõ & kiểm thử được, đủ `INV-N`/bất biến tài chính (cân bằng bút toán, làm tròn, idempotency), khớp thuật ngữ `GLOSSARY.md`, đủ failure modes & concurrency.
    - **`design.md`:** khớp `AD-n`/thiết kế Winston, không có *shallow module*, đặt đúng seam và phân loại dependency theo 4 nhóm (`codebase-design` / `DEEPENING.md`), rõ audit trail & kế hoạch rollback.
    - **`tasks.md`:** chia theo *vertical slice* (mỗi task tự kiểm thử được), kích thước vừa đủ để DEV/AI không trượt, đặt characterization test / seam test / PBT đúng chỗ trước khi đổi cấu trúc rủi ro.
-3. **Phản hồi hoặc khoá spec:** nếu có điểm chưa đạt → quay về Kiro `Spec` Agent sửa. Khi đạt → commit `.kiro/specs/<slug>/` lên nhánh để giao DEV (DEV chỉ cần gói 10 skill Matt trong `.kiro/skills/`).
+3. **Phản hồi hoặc khoá spec:** nếu có điểm chưa đạt → quay về Kiro `Spec` Agent sửa. Khi đạt → commit `.kiro/specs/<slug>/` lên nhánh để giao DEV (DEV chỉ cần gói 11 skill Matt trong `.kiro/skills/`).
 
 ```text
 Prompt mẫu (trong Custom Agent code-reviewer):
@@ -201,4 +202,23 @@ Review chỉ đọc bộ spec .kiro/specs/<slug>/{requirements,design,tasks}.md
 Kiểm tra 3 nhóm: (1) requirements.md (EARS, INV-N, failure/concurrency),
 (2) design.md (AD-n, shallow module/seam theo codebase-design, idempotency/rollback),
 (3) tasks.md (vertical slice, kích thước task, thứ tự test/PBT). Không sửa file.
+```
+
+### Playbook 7: Tổng hợp Hồ sơ Release / CAB (nhiều MR) và Postmortem
+
+**Khi dùng:** chuẩn bị Go-Live gom nhiều MR (kèm migration/config/flag), hoặc soạn nháp Postmortem/RCA sau sự cố sản xuất. *(Lưu ý: khi DEV đụng file SQL/Liquibase/Flyway trong quá trình code, steering [`db-migration-safety.md`](../steering/db-migration-safety.md) tự động nạp.)*
+
+1. **Chuyển sang Custom Agent `release-cab`** (chỉ ghi `docs/releases/**` và `docs/postmortems/**`, không sửa code/spec/migration).
+2. **Chế độ 1 — Hồ sơ Release / CAB:** đưa mốc tag trước → `HEAD` (hoặc danh sách MR) + bằng chứng UAT → xuất `docs/releases/release-<version-or-date>.md` đủ 5 phần (*Scope & Traceability*, *DB Migration & Lock/Rollback*, *Config/Flags & Thứ tự Deploy*, *Bằng chứng Test & Smoke Test*, *Rủi ro & Runbook Rollback*).
+3. **Chế độ 2 — Nháp Postmortem / RCA:** đưa timeline và log đã ẩn PII → xuất `docs/postmortems/<YYYY-MM-DD>-<slug>.md` (không suy diễn, không đổ lỗi cá nhân, action items ưu tiên hook/check/monitoring).
+
+```text
+Prompt mẫu (trong Custom Agent release-cab — Hồ sơ CAB):
+Lập hồ sơ Release/CAB tại docs/releases/release-v2.4.0.md cho phạm vi v2.3.0..HEAD.
+Đối chiếu các file .kiro/specs/, script migration và diff config. Ghi PENDING cho
+phần thiếu bằng chứng UAT; ẩn PII/secret bằng <REDACTED>.
+
+Prompt mẫu (trong Custom Agent release-cab — Postmortem):
+Soạn nháp Postmortem tại docs/postmortems/2027-01-15-<slug>.md từ log đã ẩn PII
+và timeline dưới đây, kèm git log liên quan. Không suy diễn nguyên nhân chưa có bằng chứng.
 ```

@@ -3,7 +3,7 @@
 Tài liệu thiết kế chi tiết cho Kiro Custom Agent **`.kiro/agents/bmad-planner.md`** — dùng khi muốn **tách hẳn nhóm skill BMAD** ra khỏi `.kiro/skills/` trên cùng một repo code, giữ vùng làm việc của DEV hoàn toàn sạch và gắn `knowledgeBase` cục bộ cho pha phân tích/kiến trúc.
 
 - **Trạng thái:** Đã triển khai từ **`v0.3`** — file cấu hình thật tại [`agents/bmad-planner.md`](../agents/bmad-planner.md) và gói skill cô lập tại [`skill-packs/upstream/`](../skill-packs/upstream/) (12 thư mục: 8 skill + 4 nền BMAD).
-- **Tài liệu liên quan:** [kiến trúc tổng thể `ket-hop-kiro-bmad-matt-pocock.md`](./ket-hop-kiro-bmad-matt-pocock.md) · [sổ tay `playbooks.md`](./playbooks.md) · [tổng quan `kiro-integration/README.md`](../README.md).
+- **Tài liệu liên quan:** [kiến trúc tổng thể `ket-hop-kiro-bmad-matt-pocock.md`](./ket-hop-kiro-bmad-matt-pocock.md) · [`kiro-custom-agents.md`](./kiro-custom-agents.md) · [sổ tay `playbooks.md`](./playbooks.md) · [ví dụ giả lập `02-bmad-planner-example.md`](../examples/02-bmad-planner-example.md) · [tổng quan `kiro-integration/README.md`](../README.md).
 
 ---
 

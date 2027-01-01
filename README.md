@@ -14,10 +14,16 @@ Tài liệu so sánh giữa các bộ nằm ở [`docs/`](docs/):
 
 Nghiên cứu kết hợp với Kiro (đang tinh chỉnh qua nhiều vòng) nằm ở [`kiro-integration/`](kiro-integration/README.md):
 
-- [`kiro-integration/docs/ket-hop-kiro-bmad-matt-pocock.md`](kiro-integration/docs/ket-hop-kiro-bmad-matt-pocock.md): living doc (`v0.3`) về gói tích hợp tinh gọn (18 skill dùng trực tiếp: 10 DEV tại `skills/` + 8 PM/PO/TL cô lập tại `skill-packs/upstream/`), 2 Custom Agent (`bmad-planner`, `code-reviewer` chỉ đọc kèm `bmad-walkthrough`), Kiro Built-in `Spec` Agent làm trục duy nhất.
-- [`kiro-integration/docs/playbooks.md`](kiro-integration/docs/playbooks.md): sổ tay 6 playbook thực chiến (gồm cả review Spec & Tasks trước khi giao DEV, prompt mẫu) và cách dùng `domain-modeling` / `codebase-design` theo pha Kiro Spec.
+- [`kiro-integration/docs/ket-hop-kiro-bmad-matt-pocock.md`](kiro-integration/docs/ket-hop-kiro-bmad-matt-pocock.md): living doc (`v0.4`) về gói tích hợp tinh gọn (**28 skill dùng trực tiếp**: 16 DEV tại `skills/` + 12 PM/PO/TL/BA cô lập tại `skill-packs/upstream/`, + 4 nền = 32 thư mục), **3 Custom Agent** (`bmad-planner`, `code-reviewer`, `release-cab`), **5 file steering** (gồm `db-migration-safety.md`), Kiro Built-in `Spec` Agent làm trục duy nhất.
+- [`kiro-integration/docs/playbooks.md`](kiro-integration/docs/playbooks.md): sổ tay 7 playbook thực chiến (gồm review Spec & Tasks, tổng hợp Release/CAB & Postmortem) và cách dùng `domain-modeling` / `codebase-design` theo pha Kiro Spec.
 - [`kiro-integration/docs/bmad-planner.md`](kiro-integration/docs/bmad-planner.md): thiết kế Custom Agent `bmad-planner` (cô lập BMAD vào `skill-packs/upstream/`, luồng bàn giao EARS và cơ chế `knowledgeBase`).
 - [`kiro-integration/docs/code-reviewer.md`](kiro-integration/docs/code-reviewer.md): thiết kế Custom Agent `code-reviewer` (chỉ đọc, 3 trục + `QA Handoff Notes`, chế độ review Spec & Tasks, `bmad-walkthrough` cho MR lớn).
+- [`kiro-integration/docs/release-cab.md`](kiro-integration/docs/release-cab.md): thiết kế Custom Agent `release-cab` (tổng hợp nhiều MR thành Hồ sơ CAB 5 phần và nháp Postmortem/RCA).
+- [`kiro-integration/docs/qa-designer.md`](kiro-integration/docs/qa-designer.md): thiết kế đề xuất Custom Agent `qa-designer` (chờ khảo sát quy trình thực tế của bộ phận QA).
+- [`kiro-integration/docs/ba-analyst.md`](kiro-integration/docs/ba-analyst.md): thiết kế đề xuất Custom Agent `ba-analyst` (hoàn thiện ý tưởng → phân tích → BRD chuẩn, định hướng tách gói cài đặt theo 5 role, chờ khảo sát thực tế BA).
+- [`kiro-integration/docs/kiro-custom-agents.md`](kiro-integration/docs/kiro-custom-agents.md): tài liệu tham chiếu Kiro Custom Agents (IDE 1.0+ / CLI V3+) và bản đồ agent của bộ kit.
+- [`kiro-integration/examples/`](kiro-integration/examples/01-ba-analyst-examples.md): ví dụ giả lập nối tiếp [`ba-analyst`](kiro-integration/examples/01-ba-analyst-examples.md) (CR nhỏ + BRD) → [`bmad-planner`](kiro-integration/examples/02-bmad-planner-example.md) (`AD-n`, story EARS, Handoff Kiro `Spec`).
+- [`kiro-integration/case-studies/01-kiem-chung-thuc-dia.md`](kiro-integration/case-studies/01-kiem-chung-thuc-dia.md): workbook kiểm chứng thực địa Khối A–E trên máy làm việc.
 
 ## Cấu trúc
 
@@ -27,11 +33,11 @@ Nghiên cứu kết hợp với Kiro (đang tinh chỉnh qua nhiều vòng) nằ
 ├── .agents/skills/          ← mã nguồn skill của mọi bộ (64 skill), dùng chung
 ├── skills-lock.json         ← nguồn, commit và hash của cả Matt Pocock (39) và BMAD v7 (25)
 ├── docs/                    ← tài liệu so sánh giữa các bộ
-├── kiro-integration/        ← gói tích hợp sẵn cho Kiro + nghiên cứu (living doc v0.3)
+├── kiro-integration/        ← gói tích hợp sẵn cho Kiro + nghiên cứu (living doc v0.4)
 │   ├── README.md            ← hướng dẫn copy nhanh, câu hỏi mở, Changelog
 │   ├── skills/, skill-packs/upstream/, agents/
 │   ├── steering/, hooks/
-│   └── docs/, case-studies/
+│   └── docs/, examples/, case-studies/
 ├── matt-pocock/             ← chỉ tài liệu về bộ Matt Pocock
 │   ├── README.md, CLAUDE.md
 │   └── docs/, case-studies/
