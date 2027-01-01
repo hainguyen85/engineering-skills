@@ -1,0 +1,21 @@
+# Copy vào gốc repo code thành file .kiroignore
+
+# Bí mật, khoá, chứng chỉ
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+secrets/
+config/prod/
+
+# Dữ liệu khách hàng / bản dump không đưa vào ngữ cảnh AI
+*.sql
+*.dump
+*.bak
+*.csv
+*.parquet
+data/samples-real/
+logs/prod/

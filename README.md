@@ -11,7 +11,13 @@ Tài liệu so sánh giữa các bộ nằm ở [`docs/`](docs/):
 
 - [`so-sanh-voi-matt-pocock.md`](docs/so-sanh-voi-matt-pocock.md): BMAD v7.3 và Matt Pocock, khi nào dùng cái nào, theo vai PM, Techlead, Dev và theo Agile Scrum.
 - [`case-study-matt-pocock-voi-bmad.md`](docs/case-study-matt-pocock-voi-bmad.md): 14 case study của bộ Matt Pocock, mỗi cái làm bằng BMAD v7.3 thế nào.
-- [`ket-hop-kiro-bmad-matt-pocock.md`](docs/ket-hop-kiro-bmad-matt-pocock.md): nghiên cứu sâu và kế hoạch kết hợp Kiro (Spec-Driven chủ đạo) với BMAD v7.3 và Matt Pocock trong môi trường ngân hàng.
+
+Nghiên cứu kết hợp với Kiro (đang tinh chỉnh qua nhiều vòng) nằm ở [`kiro-integration/`](kiro-integration/README.md):
+
+- [`kiro-integration/docs/ket-hop-kiro-bmad-matt-pocock.md`](kiro-integration/docs/ket-hop-kiro-bmad-matt-pocock.md): living doc (`v0.3`) về gói tích hợp tinh gọn (18 skill dùng trực tiếp: 10 DEV tại `skills/` + 8 PM/PO/TL cô lập tại `skill-packs/upstream/`), 2 Custom Agent (`bmad-planner`, `code-reviewer` chỉ đọc kèm `bmad-walkthrough`), Kiro Built-in `Spec` Agent làm trục duy nhất.
+- [`kiro-integration/docs/playbooks.md`](kiro-integration/docs/playbooks.md): sổ tay 6 playbook thực chiến (gồm cả review Spec & Tasks trước khi giao DEV, prompt mẫu) và cách dùng `domain-modeling` / `codebase-design` theo pha Kiro Spec.
+- [`kiro-integration/docs/bmad-planner.md`](kiro-integration/docs/bmad-planner.md): thiết kế Custom Agent `bmad-planner` (cô lập BMAD vào `skill-packs/upstream/`, luồng bàn giao EARS và cơ chế `knowledgeBase`).
+- [`kiro-integration/docs/code-reviewer.md`](kiro-integration/docs/code-reviewer.md): thiết kế Custom Agent `code-reviewer` (chỉ đọc, 3 trục + `QA Handoff Notes`, chế độ review Spec & Tasks, `bmad-walkthrough` cho MR lớn).
 
 ## Cấu trúc
 
@@ -21,6 +27,11 @@ Tài liệu so sánh giữa các bộ nằm ở [`docs/`](docs/):
 ├── .agents/skills/          ← mã nguồn skill của mọi bộ (64 skill), dùng chung
 ├── skills-lock.json         ← nguồn, commit và hash của cả Matt Pocock (39) và BMAD v7 (25)
 ├── docs/                    ← tài liệu so sánh giữa các bộ
+├── kiro-integration/        ← gói tích hợp sẵn cho Kiro + nghiên cứu (living doc v0.3)
+│   ├── README.md            ← hướng dẫn copy nhanh, câu hỏi mở, Changelog
+│   ├── skills/, skill-packs/upstream/, agents/
+│   ├── steering/, hooks/
+│   └── docs/, case-studies/
 ├── matt-pocock/             ← chỉ tài liệu về bộ Matt Pocock
 │   ├── README.md, CLAUDE.md
 │   └── docs/, case-studies/

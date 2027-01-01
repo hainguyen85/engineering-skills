@@ -1,0 +1,29 @@
+# Mẫu ~/.kiro/settings/permissions.yaml (đặt NGOÀI repo code)
+# Nguyên tắc ưu tiên: deny > ask > allow > evaluate
+# Lưu ý: Không thêm rule chặn web_search / web_fetch ở đây vì chính sách mạng doanh nghiệp
+# (allow-list proxy/firewall) đã kiểm soát sẵn danh sách URL được phép truy cập.
+
+rules:
+  # 1. Chặn lệnh Git và shell phá huỷ (agent không bao giờ tự push)
+  - capability: shell
+    match:
+      - "git push*"
+      - "git reset --hard*"
+      - "git clean -f*"
+      - "git branch -D*"
+      - "rm -rf *"
+      - "sudo *"
+    effect: deny
+
+  # 2. Khoá đọc/ghi secret, chứng chỉ và cấu hình production
+  - capability: fs_read
+    match: [".env*", "*.pem", "*.key", "*.p12", "*.jks", "config/prod/**"]
+    effect: deny
+  - capability: fs_write
+    match: [".env*", "*.pem", "*.key", "*.p12", "*.jks", "config/prod/**"]
+    effect: deny
+
+  # 3. Cho phép thao tác đọc & kiểm tra Git an toàn + chạy script BMAD
+  - capability: shell
+    match: ["git status*", "git diff*", "git log*", "git rev-parse*", "uv run *"]
+    effect: allow

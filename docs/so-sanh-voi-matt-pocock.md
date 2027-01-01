@@ -111,7 +111,7 @@ Ngữ cảnh dùng: **Kiro** cho công việc chung trong team; **Claude Code v�
 | Điều kiện chung | Node 22+ và **`uv`/Python** | Không |
 | Skill chỉ cho một công cụ | `agent-team` (Claude Code) | `git-guardrails-claude-code`, `claude-handoff` |
 
-> **Dùng Kiro (Spec-Driven chủ đạo) trong ngân hàng / doanh nghiệp?** Xem kiến trúc tích hợp 3 tầng, phân loại đủ 64 skill, 5 playbook và cấu hình bảo mật mẫu tại [`ket-hop-kiro-bmad-matt-pocock.md`](./ket-hop-kiro-bmad-matt-pocock.md).
+> **Dùng Kiro (Spec-Driven chủ đạo) trong ngân hàng / doanh nghiệp?** Xem kiến trúc tích hợp 3 tầng, phân loại đủ 64 skill, 5 playbook và cấu hình bảo mật mẫu tại [`kiro-integration/docs/ket-hop-kiro-bmad-matt-pocock.md`](../kiro-integration/docs/ket-hop-kiro-bmad-matt-pocock.md).
 
 ---
 
@@ -193,7 +193,7 @@ flowchart TD
   - Hai bộ cùng có review (`bmad-code-review`, `bmad-review`, `/code-review`) và retro (`bmad-retrospective`, `/retro` — ở v7 hai cái này còn rất giống mục tiêu).
   - Đầu ra BMAD (`_bmad-output/`) vẫn thiên về tài liệu sản phẩm và cây ticket, hợp repo tài liệu hoặc một workspace tách biệt hơn.
 - Nếu vẫn để chung một repo (như repo tra cứu này): luôn gọi skill bằng **tên đầy đủ** (`/implement`, `/bmad-agent-dev`, `/code-review`, `/bmad-code-review`).
-- Nếu dùng **Kiro (Spec-Driven chủ đạo)** làm trục thực thi duy nhất (ví dụ môi trường ngân hàng / doanh nghiệp), không chạy song song `.scratch/` hay `_bmad-output/.../tickets.toml` trong repo code — xem hướng dẫn đầy đủ tại [`ket-hop-kiro-bmad-matt-pocock.md`](./ket-hop-kiro-bmad-matt-pocock.md).
+- Nếu dùng **Kiro (Spec-Driven chủ đạo)** làm trục thực thi duy nhất (ví dụ môi trường ngân hàng / doanh nghiệp), không chạy song song `.scratch/` hay `_bmad-output/.../tickets.toml` trong repo code — xem hướng dẫn đầy đủ tại [`kiro-integration/docs/ket-hop-kiro-bmad-matt-pocock.md`](../kiro-integration/docs/ket-hop-kiro-bmad-matt-pocock.md).
 
 ---
 

@@ -1,0 +1,11 @@
+# Copy vào _bmad/custom/rules.toml (chỉ cần khi bật các skill BMAD cho PM / PO / Techlead)
+# Không đặt rule chặn web vì chính sách mạng doanh nghiệp (allow-list) đã kiểm soát sẵn.
+
+[[rules]]
+match = "bmad-*"
+[rules.workflow]
+persistent_facts = [
+  "Bảo mật dữ liệu: KHÔNG ghi PII, CIF, PAN, số tài khoản thật, secret hay hostname production vào tài liệu, spec hay ví dụ. Luôn dùng dữ liệu giả lập.",
+  "Ngôn ngữ: trả lời và viết tài liệu bằng tiếng Việt; giữ nguyên thuật ngữ kỹ thuật/domain tiếng Anh (EARS, idempotency, reconciliation, seam, deep module…).",
+  "Trục thực thi: trong repo code, Kiro Built-in Spec Agent (`.kiro/specs/<slug>/`) là nơi duy nhất tạo spec và triển khai code. KHÔNG tự viết tay `.kiro/specs/` từ skill BMAD — khi xong tài liệu phân tích, kiến trúc hoặc story EARS, hãy gọi trực tiếp Spec Agent nếu harness hỗ trợ, hoặc xuất khối handoff sẵn sàng chạy cho IDE (`Agent Picker → Spec` / `Build with spec`) và CLI (`/agent swap spec` / `kiro-cli chat --mode spec`)."
+]
