@@ -1,6 +1,6 @@
 # Tài liệu Tham chiếu: Kiro Custom Agents trong Bộ Kit
 
-Hướng dẫn cô đọng về cơ chế **Custom Agent** của Kiro (chuẩn **IDE 1.0+ & CLI V3+**, đối chiếu từ `kiro.dev/docs/custom-agents/`) để đội ngũ hiểu rõ cách vận hành, tuỳ biến và kiểm soát quyền cho các agent trong [`kiro-integration/agents/`](../agents/).
+Hướng dẫn cô đọng về cơ chế **Custom Agent** của Kiro (chuẩn **Kiro IDE 1.7.x**, không dùng CLI — đối chiếu từ `kiro.dev/docs/custom-agents/`) để đội ngũ hiểu rõ cách vận hành, tuỳ biến và kiểm soát quyền cho các agent trong [`kiro-integration/agents/`](../agents/).
 
 - **Tài liệu liên quan:** [kiến trúc tổng thể `ket-hop-kiro-bmad-matt-pocock.md`](./ket-hop-kiro-bmad-matt-pocock.md) · [`bmad-planner.md`](./bmad-planner.md) · [`code-reviewer.md`](./code-reviewer.md) · [`release-cab.md`](./release-cab.md) · [`ba-analyst.md`](./ba-analyst.md) · [`qa-designer.md`](./qa-designer.md).
 
@@ -30,7 +30,7 @@ Hướng dẫn cô đọng về cơ chế **Custom Agent** của Kiro (chuẩn *
 
 ---
 
-## 3. Bảng tham chiếu các trường cấu hình (IDE 1.0+ / CLI V3+)
+## 3. Bảng tham chiếu các trường cấu hình (Kiro IDE 1.7.x)
 
 | Trường | Kiểu | Mô tả |
 |---|---|---|
@@ -40,14 +40,14 @@ Hướng dẫn cô đọng về cơ chế **Custom Agent** của Kiro (chuẩn *
 | `prompt` | String | System prompt (**chỉ dùng ở file `.json`**; ở file `.md` viết thẳng vào phần thân) |
 | `tools` | Array | Nhóm/công cụ được phép dùng: `read`, `write`, `shell`, `web`, `@builtin`, `*` |
 | `excludedTools` | Array | Loại bỏ công cụ cụ thể dù `tools` mở rộng hơn (vd `["knowledge"]`) |
-| `permissions.rules` | Array | Kiểm soát quyền theo năng lực (`capability`: `shell`, `fs_read`, `fs_write`; `match`: glob; `effect`: `allow` / `deny`) |
-| `resources` | Array | Nạp sẵn `file://...` *(tối đa 128 tham chiếu)*, `skill://...` và object `{ type: "knowledgeBase", source, name, description, indexType, autoUpdate }` |
+| `permissions.rules` | Array | Kiểm soát quyền theo năng lực (`capability`: `shell`, `fs_read`, `fs_write`, `subagent`, `skill`, `power`, `mcp`, hoặc meta `filesystem` / `builtin` / `all`; `match`: glob; `exclude`: glob loại trừ tuỳ chọn; `effect`: `allow` / `ask` / `deny`) |
+| `resources` | Array | Nạp sẵn `file://...` *(tối đa 128 tham chiếu)*, `skill://...` và object `{ type: "knowledgeBase", source, name, description, indexType, autoUpdate }` *(lưu ý: cần kiểm chứng thực địa khả năng tự đánh chỉ mục `knowledgeBase` trên Kiro IDE 1.7.x khi không dùng CLI)* |
 | `mcpServers` | Object | Khai báo MCP server riêng ngay trong agent (tuỳ chọn) |
 | `includeMcpJson` | Boolean | Có kế thừa MCP server từ `mcp.json` của workspace hay không |
 | `includePowers` | Boolean | Có kế thừa các IDE power đã cài hay không |
 | `welcomeMessage` | String | Lời chào khi bắt đầu phiên chat với agent |
 
-> **Các trường cũ của CLI 2.x đã lỗi thời (không dùng trong bộ kit):** `toolsSettings`, `allowedTools`, `keyboardShortcut`. Nếu gặp file cấu hình cũ, dùng lệnh `/upgrade-agent` trên CLI để chuyển sang schema mới.
+> **Các trường cũ đã lỗi thời (không dùng trong bộ kit):** `toolsSettings`, `allowedTools`, `keyboardShortcut` (thường gặp trong các mẫu JSON cũ của Kiro CLI v2 như `aws-samples/sample-kiro-custom-agent-templates`).
 
 ### Mẫu tối thiểu chuẩn `.md`
 
@@ -77,17 +77,16 @@ Bạn là reviewer chỉ đọc. Không sửa mã nguồn; chỉ báo cáo phát
 
 ### 4.1. Kế thừa tài nguyên mặc định
 Mặc định, Custom Agent **tự động kế thừa** `AGENTS.md`, `.kiro/steering/` và `.kiro/skills/` của workspace cùng với `resources` khai báo riêng.
-- Đây là lý do bộ kit đặt **10 skill DEV** trong `.kiro/skills/` (nhẹ, dùng chung được) và **cô lập 12 thư mục BMAD** sang `.kiro/skill-packs/upstream/` rồi chỉ gắn vào `bmad-planner` qua `skill://.kiro/skill-packs/upstream/*/SKILL.md`.
-- Nếu muốn một Custom Agent trên Kiro CLI hoàn toàn **không** kế thừa tài nguyên mặc định của workspace: `kiro-cli settings chat.disableInheritingDefaultResources true`.
+- Đây là lý do bộ kit đặt **16 skill DEV** trong `.kiro/skills/` (nhẹ, 0 Python, dùng chung được) và **cô lập 16 thư mục BMAD** sang `.kiro/skill-packs/upstream/` rồi chỉ gắn vào `bmad-planner` qua `skill://.kiro/skill-packs/upstream/*/SKILL.md`.
 
-### 4.2. Thứ tự ưu tiên quyền (`permissions`)
-Kiro áp quy tắc cứng **`deny > ask > allow > evaluate`** trên mọi phạm vi.
+### 4.2. Thứ tự ưu tiên quyền (`permissions`) & lưu ý `allow` vs `deny`
+Kiro áp quy tắc cứng **`deny > ask > allow > evaluate`** trên mọi phạm vi:
 - Một lệnh **`deny`** trong `~/.kiro/settings/permissions.yaml` (ngoài repo) **luôn thắng** lệnh `allow` bên trong `.kiro/agents/<name>.md` (trong repo). Nhờ vậy, repo clone về không thể tự nới quyền vượt chính sách máy trạm.
+- **Lưu ý quan trọng khi đọc/viết `permissions.rules`:** quy tắc `effect: allow` chỉ là **tự động duyệt (auto-approve)** cho đường dẫn/lệnh khớp `match`; mọi thao tác **không khớp** mặc định rơi về **`ask` (hỏi người dùng)** chứ **không** tự động bị `deny`. Nếu cần chặn cứng tuyệt đối ở tầng agent, phải khai báo tường minh `effect: deny` (kết hợp `exclude:` nếu muốn *"chặn tất cả trừ danh sách cho phép"*). *(Các điểm nâng cấp `deny`/hardening cho 3 agent hiện được ghi trong Backlog của [`he-sinh-thai-bo-kit-kiro.md`](./he-sinh-thai-bo-kit-kiro.md#52-kết-luận-có-cần-cập-nhật-lại-custom-agents-của-bộ-kit-không) để tìm hiểu và kiểm chứng thực địa trước khi sửa.)*
 
-### 4.3. Cách gọi Custom Agent
-- **Chuyển làm Primary Agent:**
-  - **IDE:** `Agent Picker → <tên-agent>`.
-  - **CLI:** `/agent swap <tên-agent>` (giữa phiên) hoặc `kiro-cli chat --agent <tên-agent>` (phiên mới).
+### 4.3. Cách gọi Custom Agent & yêu cầu nạp trên Kiro IDE 1.7.x
+- **Bắt buộc trước khi dùng lần đầu:** thư mục dự án phải được **Trust** (thoát *Restricted Mode*) và chạy **`Developer: Reload Window`** (Command Palette) thì Kiro IDE 1.7.x mới hiển thị Custom Agent trong Agent Picker và kích hoạt `.kiro/hooks/*.json`.
+- **Chuyển làm Primary Agent:** chọn trực tiếp trong **Agent Picker → `<tên-agent>`** ngay trên khung chat (chuyển được giữa phiên mà không mất lịch sử).
 - **Gọi như Sub-agent:** nhắc rõ trong prompt (vd *"Use the code-reviewer agent to review..."*) hoặc qua công cụ `invoke_sub_agent` khi agent gọi có quyền.
 
 ---
@@ -96,7 +95,7 @@ Kiro áp quy tắc cứng **`deny > ask > allow > evaluate`** trên mọi phạm
 
 | Agent | Trạng thái | Quyền `tools` / `fs_write` | Lý do phải là Custom Agent |
 |---|---|---|---|
-| [`bmad-planner`](../agents/bmad-planner.md) | **Đã có (`v0.3`)** | `read, write, shell` · chỉ ghi `_bmad-output/**`, `GLOSSARY.md`, `docs/adr/**`, `to-questionnaire-*.md` | Cô lập 12 thư mục BMAD, gắn `knowledgeBase`, khoá ghi `src/` và `.kiro/specs/` |
+| [`bmad-planner`](../agents/bmad-planner.md) | **Đã có (`v0.3`)** | `read, write, shell` · chỉ ghi `_bmad-output/**`, `GLOSSARY.md`, `docs/adr/**`, `to-questionnaire-*.md` | Cô lập 16 thư mục BMAD, gắn `knowledgeBase`, khoá ghi `src/` và `.kiro/specs/` |
 | [`code-reviewer`](../agents/code-reviewer.md) | **Đã có (`v0.3`)** | `read, shell` · **chỉ đọc** | Đảm bảo không lén sửa code/spec; context tươi; nạp `code-review` + `bmad-walkthrough` |
 | [`release-cab`](../agents/release-cab.md) | **Đã có (`v0.4`)** | `read, write, shell` · chỉ ghi `docs/releases/**`, `docs/postmortems/**` | Gom nhiều MR/migration thành hồ sơ CAB & RCA mà không chạm `src/` |
 | [`ba-analyst`](./ba-analyst.md) | *Đề xuất (chờ khảo sát)* | `read, write, shell` · chỉ ghi `docs/brd/**`, `docs/cr/**`, `GLOSSARY.md`… | Tách không gian làm việc nghiệp vụ cho đội BA, gắn `knowledgeBase` kho quy định |

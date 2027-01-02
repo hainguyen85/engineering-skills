@@ -15,7 +15,7 @@ Khi áp dụng một tình huống, thêm vào mục **Thực tế đã gặp** 
 ```md
 ### YYYY-MM-DD: <tóm tắt một dòng>
 
-**Phiên bản BMAD:** <version trong _bmad/_config/manifest.yaml> · **Công cụ:** <Claude Code / Copilot / Antigravity / Kiro>
+**Phiên bản BMAD:** <version trong .agents/skills/bmod-*/bmod.toml hoặc /bmad status> · **Công cụ:** <Claude Code / Copilot / Antigravity / Kiro>
 
 - **Bối cảnh:** đầu vào có gì, muốn đạt gì.
 - **Đã làm:** skill nào, thứ tự nào, prompt chính, chế độ (session/subagent); chỗ nào làm khác file này.

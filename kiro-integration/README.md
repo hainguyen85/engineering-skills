@@ -9,7 +9,7 @@ Thư mục này chứa cả **tài liệu nghiên cứu (living doc)** lẫn **b
 ## Trạng thái hiện tại
 
 - **Phiên bản hiện hành:** `v0.4` (**28 skill dùng trực tiếp**: 16 DEV + 12 PM/PO/TL/BA, + 4 nền BMAD = **32 thư mục**; **3 Custom Agent** đang có: `bmad-planner`, `code-reviewer`, `release-cab` + đề xuất thiết kế `qa-designer`, `ba-analyst`; **5 file steering** gồm `db-migration-safety.md`; kèm workbook kiểm chứng thực địa `case-studies/01-kiem-chung-thuc-dia.md`).
-- **Mốc nguồn:** Kiro IDE 1.x / CLI V3 · BMAD v7.3.0 · Matt Pocock `688f28b`.
+- **Mốc nguồn:** Kiro IDE 1.7.x *(không dùng CLI)* · BMAD v7.3.0 · Matt Pocock `688f28b`.
 
 ## Cấu trúc
 
@@ -35,7 +35,7 @@ kiro-integration/
 ├── hooks/                                 ← banking-guardrails.json + các file mẫu permissions/kiroignore/rules
 ├── docs/
 │   ├── ket-hop-kiro-bmad-matt-pocock.md   ← tài liệu kiến trúc, đánh giá trùng lặp & lộ trình (v0.4)
-│   ├── kiro-custom-agents.md              ← tham chiếu Kiro Custom Agents (IDE 1.0+ / CLI V3+)
+│   ├── kiro-custom-agents.md              ← tham chiếu Kiro Custom Agents (Kiro IDE 1.7.x)
 │   ├── playbooks.md                       ← 7 playbook thực chiến + hướng dẫn domain-modeling / codebase-design
 │   ├── bmad-planner.md                    ← kiến trúc Custom Agent bmad-planner + cơ chế knowledgeBase
 │   ├── code-reviewer.md                   ← kiến trúc Custom Agent code-reviewer (chỉ đọc, QA Handoff, Spec Review)
@@ -114,9 +114,16 @@ Copy-Item "kiro-integration\agents\release-cab.md" "$target\.kiro\agents\" -Forc
 
 ## Câu hỏi mở & trọng tâm các vòng tinh chỉnh tới
 
-1. Chạy kiểm chứng thực địa trên máy làm việc theo workbook [`case-studies/01-kiem-chung-thuc-dia.md`](case-studies/01-kiem-chung-thuc-dia.md) (Khối A–E).
+1. Chạy kiểm chứng thực địa trên máy làm việc (**Kiro IDE 1.7.x**, không CLI) theo workbook [`case-studies/01-kiem-chung-thuc-dia.md`](case-studies/01-kiem-chung-thuc-dia.md) (bắt đầu từ bước *P0: Trust folder + Reload Window*, Khối A–E).
 2. Khảo sát quy trình & nhu cầu thực tế của bộ phận QA ([`docs/qa-designer.md`](docs/qa-designer.md)) và BA ([`docs/ba-analyst.md`](docs/ba-analyst.md)) trước khi quyết định dựng `agents/qa-designer.md` và `agents/ba-analyst.md`.
 3. Viết script cài/đồng bộ tự động tách profile theo từng role (`BA`, `PM/PO/TL`, `DEV`, `QA`, `Release/Ops` — xem mục 6 của [`docs/ba-analyst.md`](docs/ba-analyst.md)) sau khi chốt kiểm chứng thực địa.
+
+## Backlog cân nhắc sau kiểm chứng (chưa triển khai)
+
+Các hạng mục dưới đây được ghi nhận từ nghiên cứu [`docs/he-sinh-thai-bo-kit-kiro.md`](docs/he-sinh-thai-bo-kit-kiro.md) nhưng **cố ý chưa đụng vào cấu hình hiện tại** cho tới khi tìm hiểu sâu và chạy xong kiểm chứng thực địa trên Kiro IDE 1.7.x (tránh thêm rule phức tạp khi chưa rõ hành vi thật):
+
+- **BL-1 → BL-5 — Hardening 3 Custom Agent (`bmad-planner`, `code-reviewer`, `release-cab`):** tìm hiểu kỹ cơ chế `permissions.rules` (`effect: deny` + `exclude:` cho `fs_write`, chặn shell metacharacters, thu hẹp `uv run *` trên `code-reviewer`, mệnh đề chống prompt injection, nhãn `# RECOMMENDED`, và `includePowers` / `includeMcpJson`). Chi tiết tại [mục 5.2 của `he-sinh-thai-bo-kit-kiro.md`](docs/he-sinh-thai-bo-kit-kiro.md#52-kết-luận-có-cần-cập-nhật-lại-custom-agents-của-bộ-kit-không).
+- **BL-6 — Đóng gói Kiro Power nội bộ (`plugin.json` + `skills/`) theo Mô hình Lai:** giữ phần *Repo Contract* mỏng trong từng repo (`.kiro/steering/`, `.kiro/agents/`, `.kiro/hooks/`, `.kiroignore`), còn 16 skill DEV Matt Pocock hoặc các Domain Powers (`env-drift-audit`, `java-migration`) có thể đóng gói thành Power cài offline qua *Import power from a folder* trên Kiro IDE 1.7.x khi nhân rộng sang nhiều repo service. Chi tiết tại [mục 4.3 của `he-sinh-thai-bo-kit-kiro.md`](docs/he-sinh-thai-bo-kit-kiro.md#43-kết-luận-nên-ứng-dụng-kiro-power-theo-mô-hình-lai-hybrid-ở-vòng-sau-backlog).
 
 ## Nhật ký tinh chỉnh (Changelog)
 
