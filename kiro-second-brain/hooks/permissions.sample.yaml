@@ -1,0 +1,30 @@
+# Mẫu ~/.kiro/settings/permissions.yaml (đặt NGOÀI repo/vault)
+# Nguyên tắc ưu tiên: deny > ask > allow > evaluate
+
+rules:
+  - capability: shell
+    match:
+      - "git push*"
+      - "git reset --hard*"
+      - "git clean -f*"
+      - "git branch -D*"
+      - "rm -rf *"
+      - "sudo *"
+    effect: deny
+
+  - capability: fs_read
+    match: [".env*", "*.pem", "*.key", "*.p12", "*.jks", "raw-sensitive/**"]
+    effect: deny
+
+  - capability: fs_write
+    match: [".env*", "*.pem", "*.key", "*.p12", "*.jks", "raw-sensitive/**"]
+    effect: deny
+
+  - capability: shell
+    match:
+      - "git status*"
+      - "git diff*"
+      - "git log*"
+      - "python tools/brain-graph/*"
+      - "py tools/brain-graph/*"
+    effect: allow

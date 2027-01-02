@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "brain-graph": {
+      "command": "python",
+      "args": [
+        "<VAULT_ABS_PATH>/tools/brain-graph/brain_graph/mcp_server.py",
+        "--root",
+        "<VAULT_ABS_PATH>",
+        "--read-only"
+      ],
+      "env": {
+        "PYTHONUTF8": "1"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "brain_search",
+        "brain_context",
+        "brain_impact",
+        "brain_timeline"
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# Index & local state
+.brain-index/
+*.tmp
+*.bak
+
+# Sensitive / raw dumps (never commit)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.sql
+*.dump
+*.csv
+*.parquet
+secrets/
+raw-sensitive/
+__pycache__/
+*.pyc

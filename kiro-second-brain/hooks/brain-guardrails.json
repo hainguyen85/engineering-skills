@@ -1,0 +1,24 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block destructive git commands and auto-push",
+      "description": "Ngăn agent tự push (kể cả lên GitLab nội bộ) hoặc xoá lịch sử / thay đổi chưa commit",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "python -c \"import re,sys; s=sys.stdin.read(); sys.exit(2 if re.search(r'git\\s+(push|reset\\s+--hard|clean\\s+-[a-z]*f|branch\\s+-D)', s) else 0)\""
+      }
+    },
+    {
+      "name": "Scan changed vault files for PII, secrets, or public git remotes",
+      "description": "Quét nhanh các file vừa sửa/thêm để cảnh báo nếu lọt PAN, private key, token hoặc remote công cộng",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "python tools/brain-graph/brain_graph/mcp_server.py --root . --scan-security"
+      }
+    }
+  ]
+}

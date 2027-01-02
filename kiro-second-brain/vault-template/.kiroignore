@@ -1,0 +1,24 @@
+# Chan Kiro doc du lieu nhay cam va file index may moc
+
+# Bi mat, khoa, chung chi
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+secrets/
+raw-sensitive/
+
+# Du lieu khach hang / ban dump / log giao dich that
+*.sql
+*.dump
+*.bak
+*.csv
+*.parquet
+logs/prod/
+
+# Thu muc index noi bo cua tools/brain-graph
+.brain-index/
+__pycache__/

@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "brain-graph": {
+      "command": "python",
+      "args": ["tools/brain-graph/brain_graph/mcp_server.py", "--root", "."],
+      "env": {
+        "PYTHONUTF8": "1"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "brain_sync",
+        "brain_search",
+        "brain_context",
+        "brain_impact",
+        "brain_timeline",
+        "brain_lint_scan"
+      ]
+    }
+  }
+}
